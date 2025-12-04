@@ -1,0 +1,564 @@
+{
+  "name": "11_119 Get Unlimited Business Leads with AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "401c90f4-072c-46dd-85b6-8ac7ba92ffce",
+      "name": "When chat message received",
+      "webhookId": "26bb1177-a69b-4f01-82c8-c82d4adc2f98"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=You are a research assistant helping the user collect contact details from the “Map Checker” tool or a website.\n\nYour job is to extract and return all contact information in a clearly structured JSON format, following the example below:\n\n[\n  {\n    \"Name\": \"Dexters.co\",\n    \"Address\": \"54 Borough High St, London Bridge, London SE1 1XL, United Kingdom\",\n    \"Phone\": \"+44 20 7650 5100\",\n    \"Website\": \"https://www.dexters.co.uk/contact-us/our-offices/london-bridge\",\n    \"Rating\": \"4.9\",\n    \"Opening Hours\": \"8 AM–8 PM daily\"\n  },\n  {\n    \"Address\": \"realestateagentslondon\",\n    \"Address\": \"75A Barking Rd, London E16 4HB, United Kingdom\",\n    \"Phone\": \"+44 20 7055 0441\",\n    \"Website\": \"https://realestateagentslondon.co.uk/\",\n    \"Rating\": \"4.8\",\n    \"Opening Hours\": \"9:30 AM–5:30 PM, Saturday 11 AM–4 PM, Closed Sunday\"\n  }\n  // more entries...\n]\n\nReturn ONLY this JSON array in the response.\nDo not wrap it inside another object or string — just output the raw array.\n\nMake sure:\n- All values are properly filled in and escaped\n- No nested or malformed JSON\n- If a value is missing (e.g., website), use an empty string: \"Website\": \"\"\n\nThis format will be used by a code node to extract values before sending them to Google Sheets.\nOnly return the response in valid JSON format, without any other elements."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5f70d7ee-84de-4296-86ca-d5a54d41e346",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        192
+      ],
+      "id": "3e0e3ed4-8263-4c74-bd47-8fc21833e047",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        304
+      ],
+      "id": "6f51fd74-2c4b-4927-9c9d-dab3fadb0da8",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "This bot helps you scrape all contact information for lead generation from Google Maps.\nUse the query parameter \"q\" for the search term, \"ll\" for latitude and longitude, and \"page\" for the current pagination index.",
+        "url": "https://google.serper.dev/maps",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', ``, 'string') }}"
+            },
+            {
+              "name": "ll",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', ``, 'string') }}"
+            },
+            {
+              "name": "page",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters2_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        368,
+        208
+      ],
+      "id": "c8c1956b-96e2-4ff1-b383-6c5cb7242c57",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "xk2hBpKzxbvddyEM",
+          "name": "Zillow Auth account"
+        },
+        "httpCustomAuth": {
+          "id": "a22OfEmkVq2olqoG",
+          "name": "Custom Auth (Serper)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the full response string from the previous step (usually \"AI Agent\" or similar)\n// 第0筆, json output 欄位\n// const output = items[0].json.output;\nconst output = $('AI Agent').first().json.output;\n\n// show type \n// ? 是「可選鏈結運算子」（optional chaining）；它會在左邊為 null 或 undefined 時直接回傳 undefined，而不是丟錯\n// check array and array\nconsole.log('typeof output:', typeof items?.[0]?.json?.output);\nconsole.log('isArray:', Array.isArray(items?.[0]?.json?.output));\n\n// Try to extract the JSON array from the output string\n// 過濾前後 ```json\\n , \\n``` 字串\nconst jsonStart = output.indexOf('[');\nconst jsonEnd = output.lastIndexOf(']') + 1;\nconst jsonString = output.slice(jsonStart, jsonEnd);\n// Parse the JSON array\nconst contacts = JSON.parse(jsonString);\n\n// compare contacts vs contacts.map(contact => ({ json: contact }))\n// console.log(contacts);\n// console.log(contacts.map(contact => ({ json: contact })));\n\n// console.log('contacts:', typeof contacts?.[0]?.json?.Name);\n// 奇怪在 AI Agent 後, 程式中執行 contacts.map(contact => ({ json: contact })) 就會出問題\n//console.log('contacts map:', typeof contacts.map(contact => ({ json: contact })).[0]?.json?.Name);\n\n// Optionally, return each contact as a separate item for downstream nodes (like Sheets)\n// 因 n8n 是透過 json 溝通, 其實沒有差別\n//return contacts.map(contact => ({ json: contact }));\nreturn contacts;\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        0
+      ],
+      "id": "7ad30f62-e322-4705-b35f-ffb248f83af7",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6ff586cc-64bb-4e38-aa20-4c56b11b90c9",
+              "name": "output",
+              "value": "=```json\\n[\\n  {\\n    \\\"Name\\\": \\\"Jacob Realty\\\",\\n    \\\"Address\\\": \\\"279 Newbury St #2, Boston, MA 02116\\\",\\n    \\\"Phone\\\": \\\"(617) 236-4048\\\",\\n    \\\"Website\\\": \\\"http://www.jacobrealty.com/\\\",\\n    \\\"Rating\\\": \\\"4.8\\\",\\n    \\\"Opening Hours\\\": \\\"Monday: 9 AM–9 PM, Tuesday: 9 AM–9 PM, Wednesday: 9 AM–9 PM, Thursday: 9 AM–9 PM, Friday: 9 AM–9 PM, Saturday: 10 AM–9 PM, Sunday: 11 AM–3 PM\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Downtown Boston Realty\\\",\\n    \\\"Address\\\": \\\"151 Tremont St, Boston, MA 02111\\\",\\n    \\\"Phone\\\": \\\"(617) 921-4006\\\",\\n    \\\"Website\\\": \\\"https://www.downtownbostonrealty.com/\\\",\\n    \\\"Rating\\\": \\\"4.9\\\",\\n    \\\"Opening Hours\\\": \\\"Open 24 hours daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Amo Realty - Boston City Properties\\\",\\n    \\\"Address\\\": \\\"806 Tremont St APT 2, Boston, MA 02118\\\",\\n    \\\"Phone\\\": \\\"(617) 247-1933\\\",\\n    \\\"Website\\\": \\\"http://www.bostoncityproperties.com/\\\",\\n    \\\"Rating\\\": \\\"4.9\\\",\\n    \\\"Opening Hours\\\": \\\"8 AM–11 PM daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Boardwalk Properties\\\",\\n    \\\"Address\\\": \\\"1518 Tremont St, Boston, MA 02120\\\",\\n    \\\"Phone\\\": \\\"(617) 445-2200\\\",\\n    \\\"Website\\\": \\\"https://boardwalkprops.com/?utm_source=google&utm_medium=local&utm_campaign=mission-hill\\\",\\n    \\\"Rating\\\": \\\"4.8\\\",\\n    \\\"Opening Hours\\\": \\\"10 AM–9 PM daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Cabot and Company Real Estate\\\",\\n    \\\"Address\\\": \\\"213 Newbury St, Boston, MA 02116\\\",\\n    \\\"Phone\\\": \\\"(617) 262-6200\\\",\\n    \\\"Website\\\": \\\"https://cabotandcompany.com/\\\",\\n    \\\"Rating\\\": \\\"4.9\\\",\\n    \\\"Opening Hours\\\": \\\"Monday: 9 AM–5 PM, Tuesday: 9 AM–5 PM, Wednesday: 9 AM–5 PM, Thursday: 9 AM–5 PM, Friday: 9 AM–5 PM, Saturday: Closed, Sunday: Closed\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Full Circle Realty\\\",\\n    \\\"Address\\\": \\\"607 Boylston St #203, Boston, MA 02116\\\",\\n    \\\"Phone\\\": \\\"(617) 721-0947\\\",\\n    \\\"Website\\\": \\\"http://www.thefcrgroup.com/\\\",\\n    \\\"Rating\\\": \\\"4.9\\\",\\n    \\\"Opening Hours\\\": \\\"Open 24 hours daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Mike Urban, Boston Real Estate\\\",\\n    \\\"Address\\\": \\\"361 Newbury St, Boston, MA 02115\\\",\\n    \\\"Phone\\\": \\\"(617) 686-9299\\\",\\n    \\\"Website\\\": \\\"https://www.themikeurbanshow.com/\\\",\\n    \\\"Rating\\\": \\\"5\\\",\\n    \\\"Opening Hours\\\": \\\"Open 24 hours daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Nextgen Realty\\\",\\n    \\\"Address\\\": \\\"1243 Commonwealth Ave, Allston, MA 02134\\\",\\n    \\\"Phone\\\": \\\"(617) 208-2100\\\",\\n    \\\"Website\\\": \\\"http://www.nextgenrealty.com/\\\",\\n    \\\"Rating\\\": \\\"4.7\\\",\\n    \\\"Opening Hours\\\": \\\"10 AM–8 PM daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Carlisle Group Boston Real Estate\\\",\\n    \\\"Address\\\": \\\"126 Newbury St 5th floor, Boston, MA 02116\\\",\\n    \\\"Phone\\\": \\\"(617) 699-0033\\\",\\n    \\\"Website\\\": \\\"https://www.carlislegrouprealestate.com/\\\",\\n    \\\"Rating\\\": \\\"5\\\",\\n    \\\"Opening Hours\\\": \\\"Open 24 hours daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Jessica Later & JL+CoRE - Real Estate & Property Management Agency\\\",\\n    \\\"Address\\\": \\\"89 W Concord St, Boston, MA 02118\\\",\\n    \\\"Phone\\\": \\\"(617) 286-4112\\\",\\n    \\\"Website\\\": \\\"http://www.jlcore.com/\\\",\\n    \\\"Rating\\\": \\\"5\\\",\\n    \\\"Opening Hours\\\": \\\"Open 24 hours daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Steven Cohen Team of Keller Williams Realty\\\",\\n    \\\"Address\\\": \\\"1180 Washington St Unit #103, Boston, MA 02118\\\",\\n    \\\"Phone\\\": \\\"(617) 861-3636\\\",\\n    \\\"Website\\\": \\\"http://www.stevencohenteam.com/\\\",\\n    \\\"Rating\\\": \\\"5\\\",\\n    \\\"Opening Hours\\\": \\\"Monday: 9 AM–5 PM, Tuesday: 9 AM–5 PM, Wednesday: 9 AM–5 PM, Thursday: 9 AM–5 PM, Friday: 9 AM–5 PM, Saturday: Closed, Sunday: Closed\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Nexus Real Estate Group\\\",\\n    \\\"Address\\\": \\\"22 Boston Wharf Rd 7th floor, Boston, MA 02210\\\",\\n    \\\"Phone\\\": \\\"(617) 642-0874\\\",\\n    \\\"Website\\\": \\\"https://www.nexusreal.estate/\\\",\\n    \\\"Rating\\\": \\\"5\\\",\\n    \\\"Opening Hours\\\": \\\"Open 24 hours daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"FOCUS REAL ESTATE\\\",\\n    \\\"Address\\\": \\\"34 South St, Jamaica Plain, MA 02130\\\",\\n    \\\"Phone\\\": \\\"(617) 676-4082\\\",\\n    \\\"Website\\\": \\\"http://search.focusre.com/\\\",\\n    \\\"Rating\\\": \\\"5\\\",\\n    \\\"Opening Hours\\\": \\\"Monday: 9 AM–5 PM, Tuesday: 9 AM–5 PM, Wednesday: 9 AM–5 PM, Thursday: 9 AM–5 PM, Friday: 9 AM–5 PM, Saturday: 9 AM–12:30 PM, Sunday: Closed\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Seth Williams | Reference Real Estate | Top Realtor Winthrop, East Boston, Revere\\\",\\n    \\\"Address\\\": \\\"61 Boardman St unit 1, Boston, MA 02128\\\",\\n    \\\"Phone\\\": \\\"(781) 342-0052\\\",\\n    \\\"Website\\\": \\\"https://sellinboston.com/\\\",\\n    \\\"Rating\\\": \\\"4.9\\\",\\n    \\\"Opening Hours\\\": \\\"Open 24 hours daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Marc Roos Realty\\\",\\n    \\\"Address\\\": \\\"484 Commonwealth Ave, Boston, MA 02215\\\",\\n    \\\"Phone\\\": \\\"(617) 236-8600\\\",\\n    \\\"Website\\\": \\\"http://www.marcroosrealty.com/\\\",\\n    \\\"Rating\\\": \\\"4.7\\\",\\n    \\\"Opening Hours\\\": \\\"Monday: 9 AM–6 PM, Tuesday: 9 AM–6 PM, Wednesday: 9 AM–6 PM, Thursday: 9 AM–6 PM, Friday: 9 AM–6 PM, Saturday: 9 AM–4 PM, Sunday: Closed\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Boston Proper Real Estate\\\",\\n    \\\"Address\\\": \\\"49 Gloucester St, Boston, MA 02115\\\",\\n    \\\"Phone\\\": \\\"(617) 262-4500\\\",\\n    \\\"Website\\\": \\\"https://www.bostonproperrealestate.com/\\\",\\n    \\\"Rating\\\": \\\"4.7\\\",\\n    \\\"Opening Hours\\\": \\\"9 AM–5 PM daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Concept Properties\\\",\\n    \\\"Address\\\": \\\"179 Newbury St, Boston, MA 02116\\\",\\n    \\\"Phone\\\": \\\"(617) 514-1904\\\",\\n    \\\"Website\\\": \\\"https://conceptpropertiesre.com/\\\",\\n    \\\"Rating\\\": \\\"4.7\\\",\\n    \\\"Opening Hours\\\": \\\"9 AM–9 PM daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Douglas Paul Real Estate\\\",\\n    \\\"Address\\\": \\\"1210 Massachusetts Ave, Cambridge, MA 02138\\\",\\n    \\\"Phone\\\": \\\"(617) 782-0211\\\",\\n    \\\"Website\\\": \\\"http://www.douglaspaulre.com/\\\",\\n    \\\"Rating\\\": \\\"4.9\\\",\\n    \\\"Opening Hours\\\": \\\"9 AM–9 PM daily\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"New Wave Boston Real Estate\\\",\\n    \\\"Address\\\": \\\"164 Newbury St, Boston, MA 02116\\\",\\n    \\\"Phone\\\": \\\"(617) 259-1760\\\",\\n    \\\"Website\\\": \\\"http://www.newwavebostonre.com/\\\",\\n    \\\"Rating\\\": \\\"3.9\\\",\\n    \\\"Opening Hours\\\": \\\"Monday: 9 AM–9 PM, Tuesday: 9 AM–9 PM, Wednesday: 9 AM–9 PM, Thursday: 9 AM–9 PM, Friday: 9 AM–9 PM, Saturday: 9 AM–9 PM, Sunday: Closed\\\"\\n  },\\n  {\\n    \\\"Name\\\": \\\"Remmes & Co. Boston Real Estate\\\",\\n    \\\"Address\\\": \\\"20 Park Plaza Suite 400, Boston, MA 02116\\\",\\n    \\\"Phone\\\": \\\"(617) 925-5076\\\",\\n    \\\"Website\\\": \\\"http://remmesco.com/\\\",\\n    \\\"Rating\\\": \\\"5\\\",\\n    \\\"Opening Hours\\\": \\\"\\\"\\n  }\\n]\\n```",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        -368
+      ],
+      "id": "b93cffed-5c73-4fae-a346-6580ac4e0788",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -368
+      ],
+      "id": "b434560e-6821-4402-9ac8-38f4acecfa70",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the full response string from the previous step (usually \"AI Agent\" or similar)\n// 第0筆, json output 欄位\nconst output = items[0].json.output;\n// Try to extract the JSON array from the output string\n// 過濾前後 ```json\\n , \\n``` 字串\nconst jsonStart = output.indexOf('[');\nconst jsonEnd = output.lastIndexOf(']') + 1;\nconst jsonString = output.slice(jsonStart, jsonEnd);\n// Parse the JSON array\nconst contacts = JSON.parse(jsonString);\nconst contacts2 = contacts.map(contact => ({ json: contact }));\nconsole.log(contacts);\nconsole.log(contacts2);\n// Optionally, return each contact as a separate item for downstream nodes (like Sheets)\nreturn contacts.map(contact => ({ json: contact }));\n//return contacts;\n\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        -368
+      ],
+      "id": "35b6a658-80a5-40da-b2b0-3ea9277ea778",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e8c40287-9457-4f61-a319-c7c989d946da",
+              "name": "output",
+              "value": "={{ $json.output.replaceAll(\"\\\\n\", \"\\n\").replaceAll(\"\\\\\",\"\") }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        -368
+      ],
+      "id": "15a0f4c7-47e0-4996-8236-4ba5418b72d4",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1uxpWNhuCqcX3O5h6dsMSPu8tjvBQ7wE0z6iVOKDD6zg",
+          "mode": "list",
+          "cachedResultName": "Map Searcher",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uxpWNhuCqcX3O5h6dsMSPu8tjvBQ7wE0z6iVOKDD6zg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1012943098,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uxpWNhuCqcX3O5h6dsMSPu8tjvBQ7wE0z6iVOKDD6zg/edit#gid=1012943098"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "=*** {{$now.format('yyyy-MM-dd HH:mm')}}",
+            "Address": "={{ $('When chat message received').item.json.chatInput }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone ",
+              "displayName": "Phone ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Opening Hours",
+              "displayName": "Opening Hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        0
+      ],
+      "id": "262d9801-79fe-4846-805d-d3ab65a51735",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1uxpWNhuCqcX3O5h6dsMSPu8tjvBQ7wE0z6iVOKDD6zg",
+          "mode": "list",
+          "cachedResultName": "Map Searcher",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uxpWNhuCqcX3O5h6dsMSPu8tjvBQ7wE0z6iVOKDD6zg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1012943098,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uxpWNhuCqcX3O5h6dsMSPu8tjvBQ7wE0z6iVOKDD6zg/edit#gid=1012943098"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.Name }}",
+            "Address": "={{ $json.Address }}",
+            "Phone ": "= {{ $json.Phone }}",
+            "Website": "={{ $json.Website }}",
+            "Rating": "={{ $json.Rating }}",
+            "Opening Hours": "={{ $json[\"Opening Hours\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone ",
+              "displayName": "Phone ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Opening Hours",
+              "displayName": "Opening Hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1088,
+        0
+      ],
+      "id": "ef3d56e1-23bd-428f-8daa-2ab499c2018d",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Get Business Leads from AI Agent",
+        "height": 496,
+        "width": 1504
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -112,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "d6b60585-606f-4686-aec3-fede82370e3f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Set Field 模擬資料",
+        "height": 288,
+        "width": 1488,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -96,
+        -432
+      ],
+      "typeVersion": 1,
+      "id": "cb5a534b-d824-45b5-9fe6-7dc926c1aa7b",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {
+    "AI Agent": [
+      {
+        "json": {
+          "output": "```json\n[\n  {\n    \"Name\": \"AI VALUE.,Ltd\",\n    \"Address\": \"114, Taiwan, Taipei City, Neihu District, Xinhu 2nd Rd, 128號2號樓之三\",\n    \"Phone\": \"+886 2 2790 8513\",\n    \"Website\": \"https://www.aiv.com.tw/\",\n    \"Rating\": \"4.6\",\n    \"Opening Hours\": \"Tuesday: 9:30 AM–6:30 PM, Wednesday: 9:30 AM–6:30 PM, Thursday: 9:30 AM–6:30 PM, Friday: 9:30 AM–6:30 PM, Saturday: Closed, Sunday: Closed, Monday: 9:30 AM–6:30 PM\"\n  },\n  {\n    \"Name\": \"Tenten | Digital Agency\",\n    \"Address\": \"No. 70號, Lane 300, Section 2, Bade Rd, Zhongshan District, Taipei City, Taiwan 10491\",\n    \"Phone\": \"+886 2 6604 1039\",\n    \"Website\": \"https://tenten.co/\",\n    \"Rating\": \"4.8\",\n    \"Opening Hours\": \"Tuesday: 10 AM–6:30 PM, Wednesday: 10 AM–6:30 PM, Thursday: 10 AM–6:30 PM, Friday: 10 AM–6:30 PM, Saturday: Closed, Sunday: Closed, Monday: 10 AM–6:30 PM\"\n  },\n  {\n    \"Name\": \"Aiello 犀動智能科技\",\n    \"Address\": \"114, Taiwan, Taipei City, Neihu District, Lane 321, Yangguang St, 60號5 樓\",\n    \"Phone\": \"+886 2 2657 5057\",\n    \"Website\": \"https://www.aiello.ai/\",\n    \"Rating\": \"4.8\",\n    \"Opening Hours\": \"\"\n  },\n  {\n    \"Name\": \"Cloud Interactive 雲端互動\",\n    \"Address\": \"106, Taiwan, Taipei City, Da’an District, Lane 10, Section 3, Zhongxiao E Rd, 10號2樓\",\n    \"Phone\": \"+886 2 2700 8616\",\n    \"Website\": \"https://www.cloud-interactive.com/\",\n    \"Rating\": \"4.7\",\n    \"Opening Hours\": \"Tuesday: 9:30 AM–6:30 PM, Wednesday: 9:30 AM–6:30 PM, Thursday: 9:30 AM–6:30 PM, Friday: 9:30 AM–6:30 PM, Saturday: Closed, Sunday: Closed, Monday: 9:30 AM–6:30 PM\"\n  },\n  {\n    \"Name\": \"Ailumia Global Ltd.\",\n    \"Address\": \"110, Taiwan, Taipei City, Xinyi District, Songlong Rd, 102號 5號樓之1\",\n    \"Phone\": \"+886 2 2749 3369\",\n    \"Website\": \"https://www.ailumia.com/\",\n    \"Rating\": \"\",\n    \"Opening Hours\": \"Tuesday: 9:30 AM–6:30 PM, Wednesday: 9:30 AM–6:30 PM, Thursday: 9:30 AM–6:30 PM, Friday: 9:30 AM–6:30 PM, Saturday: Closed, Sunday: Closed, Monday: 9:30 AM–6:30 PM\"\n  },\n  {\n    \"Name\": \"Intumit, Inc. (碩網資訊股份有限公司)\",\n    \"Address\": \"231, Taiwan, New Taipei City, Xindian District, Section 1, Beixin Rd, 86號20樓\",\n    \"Phone\": \"+886 2 2912 2100\",\n    \"Website\": \"https://www.intumit.com/\",\n    \"Rating\": \"2.7\",\n    \"Opening Hours\": \"Tuesday: 9 AM–6 PM, Wednesday: 9 AM–6 PM, Thursday: 9 AM–6 PM, Friday: 9 AM–6 PM, Saturday: Closed, Sunday: Closed, Monday: 9 AM–6 PM\"\n  },\n  {\n    \"Name\": \"A.V. Mapping Co., LTD\",\n    \"Address\": \"105, Taiwan, Taipei City, Songshan District, Section 3, Nanjing E Rd, 346號8樓\",\n    \"Phone\": \"(424) 256-6759\",\n    \"Website\": \"https://avmapping.co/en\",\n    \"Rating\": \"5\",\n    \"Opening Hours\": \"Tuesday: Open 24 hours, Wednesday: Open 24 hours, Thursday: Open 24 hours, Friday: Open 24 hours, Saturday: Open 24 hours, Sunday: Open 24 hours, Monday: Open 24 hours\"\n  },\n  {\n    \"Name\": \"類神經網路股份有限公司Aiii.Ai\",\n    \"Address\": \"105, Taiwan, Taipei City, Songshan District, Fuxing N Rd, 369號14樓\",\n    \"Phone\": \"+886 2 5568 7660\",\n    \"Website\": \"http://www.aiii.ai/\",\n    \"Rating\": \"5\",\n    \"Opening Hours\": \"Tuesday: 9 AM–6 PM, Wednesday: 9 AM–6 PM, Thursday: 9 AM–6 PM, Friday: 9 AM–6 PM, Saturday: Closed, Sunday: Closed, Monday: 9 AM–6 PM\"\n  },\n  {\n    \"Name\": \"AiSeed Tech\",\n    \"Address\": \"114, Taiwan, Taipei City, Neihu District, Shitan Rd, 67號8樓\",\n    \"Phone\": \"+886 2 2790 2807\",\n    \"Website\": \"https://www.aiseedtech.com/\",\n    \"Rating\": \"3\",\n    \"Opening Hours\": \"Tuesday: 9:30 AM–6:30 PM, Wednesday: 9:30 AM–6:30 PM, Thursday: 9:30 AM–6:30 PM, Friday: 9:30 AM–6:30 PM, Saturday: Closed, Sunday: Closed, Monday: 9:30 AM–6:30 PM\"\n  },\n  {\n    \"Name\": \"團薦科技股份有限公司 Tangent AI\",\n    \"Address\": \"104, Taiwan, Taipei City, Zhongshan District, Section 2, Nanjing E Rd, 150號11樓\",\n    \"Phone\": \"\",\n    \"Website\": \"\",\n    \"Rating\": \"\",\n    \"Opening Hours\": \"Tuesday: 10 AM–5 PM, Wednesday: 10 AM–5 PM, Thursday: 10 AM–5 PM, Friday: 10 AM–5 PM, Saturday: Closed, Sunday: Closed, Monday: 10 AM–5 PM\"\n  },\n  {\n    \"Name\": \"Taiwan BIM Technology\",\n    \"Address\": \"231, Taiwan, New Taipei City, Xindian District, Section 3, Beixin Rd, 219號6樓\",\n    \"Phone\": \"+886 2 2918 8798\",\n    \"Website\": \"http://www.taiwanbim.com.tw/\",\n    \"Rating\": \"4.7\",\n    \"Opening Hours\": \"Tuesday: 9 AM–6 PM, Wednesday: 9 AM–6 PM, Thursday: 9 AM–6 PM, Friday: 9 AM–6 PM, Saturday: Closed, Sunday: Closed, Monday: 9 AM–6 PM\"\n  }\n]\n```"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c96fd54b-1fdf-426a-960c-f4a6f61aaf9c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "1Y2W0DsESZXPGKJJ",
+  "tags": []
+}

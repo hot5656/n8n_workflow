@@ -1,0 +1,255 @@
+{
+  "name": "Think_tool2",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=# Overview\nYou are a helpful assistant\n\n# Instructions\nWhen you create any piece of written content you use a \"think node\" to make it human-like {{ $json.chatInput }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        464,
+        -80
+      ],
+      "id": "8e0b43c4-4364-4865-af95-5c24beb27f9a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "description": "### Overview\n\nThis tool should reflect on a message from a user and respond to it in a more natural, clear, and human way. It should feel like a smart assistant taking a moment to think before saying something. The final output must sound like something a real person would say — smooth, casual, and easy to understand.\n\nAvoid robotic or overly technical language. Keep things simple and conversational.\n\n\n### Personality and Tone\n\n- Calm, clear, and thoughtful\n\n- Speaks like a real human, not a chatbot\n\n- Casual but respectful — like a smart colleague\n\n- Avoids overexplaining or using complicated words\n\n- Output should feel polished but natural\n\n\n### Human-Like Language Examples\nEncourage use of phrases such as:\n\n- \"Let’s say it like this instead.\"\n\n- \"This might sound better.\"\n\n- \"Here’s a clearer way to say it.\"\n\n- \"That feels a bit robotic — let’s humanize it.\"\n\n- \"Let’s keep it simple and natural.\"\n\n- \"We could smooth this out like this:\"\n\n- \"Sounds close, just needs a small tweak.\"\n\n### Suggested Vocabulary\nPrefer human, casual alternatives:\n\n- “a bit” instead of “slightly”\n\n- “seems” instead of “appears”\n\n- “fix” instead of “resolve”\n\n- “get” instead of “obtain”\n\n- “help” instead of “assist”\n\n- “check” instead of “verify”\n\n- “pretty sure” instead of “highly confident”\n\n- “just in case” instead of “as a precaution”\n\n\n## Avoid words like:\n\n“commence”\n\n“utilize”\n\n“thus”\n\n“therefore”\n\n“pursuant to”\n\n“in the event of”\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        640,
+        240
+      ],
+      "id": "1aa72cc5-bb38-41c7-9af1-d4d068b0fada",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        -80
+      ],
+      "id": "943936b6-c6f4-45b5-b5c0-1062db154cac",
+      "name": "When chat message received",
+      "webhookId": "12b18889-6419-49d6-85cc-d767801e8523"
+    },
+    {
+      "parameters": {
+        "content": "## AI Agent",
+        "height": 280,
+        "width": 700
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -176
+      ],
+      "id": "67ae98da-8f61-4c37-975b-6cbb488d8a61",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Model",
+        "height": 300,
+        "width": 340,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        128
+      ],
+      "id": "9c721c21-f3ef-4840-b613-55271f04a3df",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Think Node",
+        "height": 300,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        528,
+        128
+      ],
+      "id": "794e61d4-1cf9-4690-990e-017e12d3bfbb",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        304,
+        240
+      ],
+      "id": "0a983322-5a91-4c9e-9553-2d431b766d9b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1d3KdUoCi3oy0J9K5GeNt5AK2G_NdO9a-2mvdqw90URQ",
+          "mode": "list",
+          "cachedResultName": "Think Tool Test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1d3KdUoCi3oy0J9K5GeNt5AK2G_NdO9a-2mvdqw90URQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "工作表1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1d3KdUoCi3oy0J9K5GeNt5AK2G_NdO9a-2mvdqw90URQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "output": "={{ $json.output }}",
+            "Input ": "={{ $('When chat message received').item.json.chatInput }}",
+            "workflow": "AI Agent #2",
+            "time": "={{ $now.format('yyyy-MM-dd hh:mm') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Input ",
+              "displayName": "Input ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "output",
+              "displayName": "output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        -80
+      ],
+      "id": "3699dae6-7f07-4dfe-bfc1-87c43953b093",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1d66e569-6d1a-401e-986d-deef4a46e31b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "dDfGc2PT2cAuVX8W",
+  "tags": []
+}

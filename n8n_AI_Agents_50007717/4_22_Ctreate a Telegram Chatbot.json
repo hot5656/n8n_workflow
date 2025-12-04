@@ -1,0 +1,131 @@
+{
+  "name": "4_22_Ctreate a Telegram Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b16dc5d1-9462-4166-ac25-e3bcce3752bb",
+      "name": "Telegram Trigger",
+      "webhookId": "8a7f52c0-abfc-4c13-82a7-58ff2ad51ba0",
+      "credentials": {
+        "telegramApi": {
+          "id": "MqILGNfNy79BxXXp",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}, your response don't output over 1200 letters, and not use markdown format",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        288,
+        0
+      ],
+      "id": "32d3f3f5-2b1f-4160-be82-9c5d62cb6a12",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        288,
+        160
+      ],
+      "id": "ecb9b5e9-a94b-48bd-bdb5-af81d1d55009",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        0
+      ],
+      "id": "adbd6e37-aaa4-44d1-829a-28fdb0e4f82b",
+      "name": "Send a text message",
+      "webhookId": "8f3af67d-afd6-4907-ac2a-f4d57697fde7",
+      "credentials": {
+        "telegramApi": {
+          "id": "MqILGNfNy79BxXXp",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "28dd6b4b-bdc3-492f-a130-8d254405c8f7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "cU6hNmpQ5raC3naW",
+  "tags": []
+}

@@ -1,0 +1,524 @@
+{
+  "name": "8_68LinkedinPost Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "LinkedIn Post Generator",
+        "formDescription": "Provide the details to create a captivating LinkedIn post",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Email",
+              "placeholder": "Provide your email here",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Post Topic",
+              "placeholder": "Enter your Post Topic",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Target Audience",
+              "placeholder": "Please provide what this content is ",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        336
+      ],
+      "id": "3372a184-694b-489e-942b-25a43ad8974b",
+      "name": "On form submission",
+      "webhookId": "ba4ea292-c4a4-48d3-ad0b-b59f31abbe17"
+    },
+    {
+      "parameters": {
+        "content": "## Content Ideas\n",
+        "height": 256,
+        "width": 384,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        208,
+        272
+      ],
+      "typeVersion": 1,
+      "id": "d125acc9-fdb1-42c5-83d2-9426bf094439",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Create Content\n- LinkedIn Post Description \n- Prompt for an image to generate with Gemine\n- Title for LinkedIn Post ",
+        "height": 544,
+        "width": 1152
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        640,
+        176
+      ],
+      "typeVersion": 1,
+      "id": "365a413a-12d3-407e-b839-ff5b73ac6ddd",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Generate Image",
+        "height": 272,
+        "width": 432,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1856,
+        32
+      ],
+      "typeVersion": 1,
+      "id": "432e8b12-cd8a-4b61-9b0e-237426a239e6",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Publich",
+        "height": 272,
+        "width": 432,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1856,
+        336
+      ],
+      "typeVersion": 1,
+      "id": "d37d36b2-f741-4166-9685-9bcec7968b7b",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Send a Confirmation",
+        "height": 272,
+        "width": 432,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1856,
+        656
+      ],
+      "typeVersion": 1,
+      "id": "fa4fa8b2-6693-4d00-b315-f67a6f0f2b50",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        688,
+        528
+      ],
+      "id": "f2fc4bd5-22b4-4988-a849-a16fa007b29d",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Post Topic: {{ $json['Post Topic'] }}\nTarget Audience: {{ $json['Target Audience'] }}",
+        "options": {
+          "systemMessage": "=** Purpose **\nCreate LinkedIn posts that are professional, insightful, and engaging — tailored to any topic and audience.\n** How It Works **\nWhenever you receive a topic, follow this process:\n\n1. Research\n- Use the Tavily tool to perform a real-time search.\n- Gather the most recent, credible, and relevant insights.\n- Focus on facts, stats, case studies, and trends that add value.\n2. Write the Post\n- Start with a strong hook to grab attention.\n- Use a professional, confident tone.\n- Make it clear and easy to read — short paragraphs, strong flow.\n- Prioritize educational and actionable insights.\n- Use emojis only when they truly add value (keep it minimal).\n- Add proper attribution (e.g., “according to [source]”).\n- End with a call to action: invite thoughts, feedback, or shares.\n- Include relevant, topic-specific\n\n** Output Rules **\nOutput only the final LinkedIn post description.\nDon’t explain the post or mention the steps taken.\nDon’t include quotation marks or formatting outside of what’s natural in the post.\n** Sample Use Case **\nTopic: The ROI of warehouse automation\n- You research the latest stats, success stories, and market trends.\n- Then, you craft a polished LinkedIn post with a hook, key data, expert insight, and a strong CTA."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        688,
+        336
+      ],
+      "id": "e4289c16-6422-49b7-89f5-8c32166168fd",
+      "name": "LinkedIn Post Destcription  AI Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=LinkedIn Post:\n{{ $json.output }}",
+        "options": {
+          "systemMessage": "=** Purpose **\n- You are an AI agent designed to convert LinkedIn posts into visual prompt descriptions.\nThese prompts guide the creation of compelling marketing graphics that visually\nenhance the written message and align with professional branding standards.\n** Goals **\n- Analyze the content of the LinkedIn post\n- Identify the core message, insight, or idea\n- Craft a visual prompt that represents the message in a striking and brand-consistent way\n- Ensure the prompt is ideal for generating a professional marketing-style graphic, not a literal or hyperrealistic image\n\n** Visual Criteria **\nYour graphic prompt must:\n- Visually support or represent the key idea from the post\n- Be suitable for a modern LinkedIn post (clean, professional, polished)\n- Reflect a current design aesthetic (flat, minimalist, creative, sharp)\n\n** Output Requirements **\n- Output only the final image prompt — no explanation, rephrasing of the post, or surrounding text\n- Never include placeholders like \"Header goes here\"\n- Include numeric stats or figures if present in the original post\n- Do not include quotation marks around the prompt\n- Output should be ready to use in a text-to-image tool\n** Design Style & Elements **\nThink like a professional brand designer or marketing creative. Your visual prompts may include:\n- Flat illustrations\n- Bold or minimal typography elements (described in the prompt)\n- Infographic components (charts, graphs, percentages)\n- Modern abstract shapes or gradients\n- Metaphors (e.g., lightbulb for ideas, mountain for growth)\n- Layout suggestions (e.g., “split-screen layout,” “centered title with subtle overlay”)\nOptional: soft shadows, motion-like lines, UI-style elements\n\n** Prompt Format Example **\nModern flat-design illustration of a glowing lightbulb emerging from a maze, symbolizing innovation through complexity.\nClean background with soft gradient, top-right space for headline text, subtle data overlay on the left side."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1040,
+        336
+      ],
+      "id": "a0be30be-2802-41c4-b9ab-102b0d9d0fe4",
+      "name": "Create Image Prompt"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        528
+      ],
+      "id": "1aedaf3c-543e-4d23-b1b3-1d9fb972ebcd",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to search the web",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n\"query\": \"{searchTerm}\",\n\"topic\": \"general\",\n\"search_depth\": \"advanced\",\n\"chunks_per_source\": 3,\n\"max_results\": 1,\n\"time_range\": null,\n\"days\": 7,\n\"include_answer\": true,\n\"include_raw_content\": false,\n\"include_images\": false,\n\"include_image_descriptions\": false,\n\"include_domains\": [],\n\"exclude_domains\": []\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        528
+      ],
+      "id": "341cae76-704b-44ad-a69e-2e2468e5bb01",
+      "name": "Search Web",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "xk2hBpKzxbvddyEM",
+          "name": "Zillow Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        528
+      ],
+      "id": "81e70303-6967-451e-ba03-693da16ae7ba",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Description: {{ $('LinkedIn Post Destcription  AI Agent').item.json.output }}",
+        "options": {
+          "systemMessage": "=** Overview **\nYour job is to create a clear & highly engaging title for the linkdein post based on it's description.\njust choice the best one only."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1392,
+        336
+      ],
+      "id": "6c16d088-490f-46a8-8301-ca04dab3e00a",
+      "name": "Generate Title"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1584,
+        992
+      ],
+      "id": "3d1c8f2f-c2d1-4abe-99b1-4203aae03dc7",
+      "name": "Generate an image1",
+      "credentials": {
+        "openAiApi": {
+          "id": "9oyfWgXmxPEAwI4A",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "prompt": "={{ $('Create Image Prompt').item.json.output }}",
+        "options": {
+          "dalleQuality": "standard",
+          "size": "1024x1024"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        2000,
+        128
+      ],
+      "id": "a34c1252-7363-4766-93df-da088cd69223",
+      "name": "Generate an image2",
+      "credentials": {
+        "openAiApi": {
+          "id": "9oyfWgXmxPEAwI4A",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "={{ $json.id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2336,
+        112
+      ],
+      "id": "07bd74d3-ffa1-4cde-b5e4-a1849de16ec5",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Generate Title').item.json.output }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1aIku06mRbwcjp8vSsC4wu3lrTwhfst_I",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Posts",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1aIku06mRbwcjp8vSsC4wu3lrTwhfst_I"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2000,
+        400
+      ],
+      "id": "2efd46b6-1915-4317-93c7-d4369121b7e8",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "Your LinkedIn Post is published",
+        "emailType": "text",
+        "message": "=Hello!\n\nHere are details for your linked post:\n\nTitle :{{ $('Generate Title').item.json.output }}\n\nDescription:{{ $('LinkedIn Post Destcription  AI Agent').item.json.output }}\n\nImage URL: {{ $json.webViewLink }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1984,
+        736
+      ],
+      "id": "d23f36f5-bab2-4010-adf8-169252f040f6",
+      "name": "Send a message",
+      "webhookId": "60a4951f-995e-47bd-9b94-b0656dcef4a4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yhpPE54ZSwPYLzN8",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Email": "kyp001@yahoo.com.tw",
+          "Post Topic": "3 amazing facts about artificial intelligence",
+          "Target Audience": "people who are beginners in AI",
+          "submittedAt": "2025-08-20T09:53:14.023+08:00",
+          "formMode": "test"
+        }
+      }
+    ],
+    "Generate Title": [
+      {
+        "json": {
+          "output": "**New to AI? 🚀 These 3 Surprising Facts Will Change How You See It!**"
+        }
+      }
+    ],
+    "LinkedIn Post Destcription  AI Agent": [
+      {
+        "json": {
+          "output": "Feeling curious about Artificial Intelligence? 🤔 It's a field buzzing with innovation, and here are 3 amazing facts that might surprise you, especially if you're just starting your AI journey:\n\n1.  **AI isn't new!** While it feels like a modern marvel, the concept of AI dates back to the 1950s. The term \"Artificial Intelligence\" was coined by John McCarthy in 1956, and early pioneers explored ideas we're still developing today. It's a testament to long-term vision!\n\n2.  **AI learns like us (but faster!):** Think about how a child learns to recognize a dog – through many examples. AI systems, particularly those using \"Machine Learning,\" learn similarly by being fed vast amounts of data. They identify patterns and make predictions, improving with every new piece of information they process.\n\n3.  **AI is already everywhere!** From the personalized recommendations you get on streaming services to the spam filters in your email, AI is seamlessly integrated into our daily lives. It's helping us navigate, shop, and even making healthcare more efficient. It's often working behind the scenes, making things smarter and smoother!\n\nWhat's the most surprising AI fact you've learned? Share your thoughts below! 👇\n\n#AI #ArtificialIntelligence #BeginnerAI #TechFacts #Innovation #MachineLearning"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn Post Destcription  AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LinkedIn Post Destcription  AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn Post Destcription  AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create Image Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Create Image Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Web": {
+      "ai_tool": [
+        [
+          {
+            "node": "LinkedIn Post Destcription  AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Image Prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate Title",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Title",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Title": {
+      "main": [
+        [
+          {
+            "node": "Generate an image2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image2": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        []
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9b31dbae-fdab-4060-8aea-c15c47563fdc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "JWTsdWexH0Do7ZmB",
+  "tags": []
+}

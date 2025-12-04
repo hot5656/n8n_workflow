@@ -1,0 +1,87 @@
+{
+  "name": "10_95Data+Format+Converter+Example",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c65399d2-2e8f-4462-8046-ee6f9974c47e",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        272,
+        192
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "12345",
+              "name": "apiResponse",
+              "type": "object",
+              "value": "{\"users\":[{\"id\":1,\"profile\":{\"firstName\":\"John\",\"lastName\":\"Doe\",\"contact\":{\"email\":\"john@example.com\",\"phone\":\"+1-555-0123\"}},\"preferences\":{\"notifications\":true,\"theme\":\"dark\"}},{\"id\":2,\"profile\":{\"firstName\":\"Jane\",\"lastName\":\"Smith\",\"contact\":{\"email\":\"jane@example.com\",\"phone\":\"+1-555-0456\"}},\"preferences\":{\"notifications\":false,\"theme\":\"light\"}}],\"metadata\":{\"total\":2,\"page\":1,\"timestamp\":\"2024-08-15T10:30:00Z\"}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "677b5b4a-cd23-4a24-8408-08462b2f9f18",
+      "name": "Complex API Response",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        480,
+        192
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all()\nconst apiData = items[0].json.apiResponse\n\nconst flattenedUsers = apiData.users.map(user => ({\n  // Basic info\n  userId: user.id,\n  fullName: `${user.profile.firstName} ${user.profile.lastName}` ,\n  firstName: user.profile.firstName,\n  lastName: user.profile.lastName,\n\n  // Contact info\n  email: user.profile.contact.email,\n  phone: user.profile.contact.phone,\n\n  // Preferences\n  notificationsEnabled: user.preferences.notifications,\n  theme: user.preferences.theme\n}));\n\n// Create different output formats\n// 1. CSV-ready format (array of arrays)\nconst csvData = [\n  ['User ID', 'Full Name', 'Email', 'Phone', 'Notifications',  'Theme'], //Head\n  ...flattenedUsers.map(user => [\n    user.userId,\n    user.fullName,\n    user.email,\n    user.phone,\n    user.notificationsEnabled ? 'Yes' : 'No',\n    user.theme\n  ])\n];\n\n\n// 2. Email list format\nconst emailList = flattenedUsers.map(user => user.email);\n\n// 3. Contact cards format\nconst contactCards = flattenedUsers.map(user => ({\n  name: user.fullName,\n  contactInfo: `${user.email} | ${user.phone}`,\n  settings: `Notifications: ${user.notificationsEnabled ? 'On' : 'Off'}, Theme: ${user.theme}`\n}));\n\n// 4. Summary statistics\nconst stats = {\n  totalUsers: flattenedUsers.length,\n  notificationUsers: flattenedUsers.filter(u => u.notificationsEnabled).length,\n  themeBreakdown: {\n    dark: flattenedUsers.filter(u => u.theme === 'dark').length,\n    light: flattenedUsers.filter(u => u.theme === 'light').length,    \n  },\n  // ...new Set(flattenedUsers.map(u => u.email.split('@')[1])) 去除重複值, 展開為 array\n  domains: [...new Set(flattenedUsers.map(u => u.email.split('@')[1]))]\n};\n\n// 5. Grouped by preferences\n// 初始值 {}：reduce 的累加器從空物件開始，作為最後要回傳的分組結果容器\nconst groupedByTheme = flattenedUsers.reduce((groups, user) => {\n  // const theme = user.theme;\n  // if(!groups[theme]) {\n  //   groups[theme] = [];\n  // }\n  // groups[theme].push(user);\n\n  const key = user.theme;\n  // groups[key] 為 null 或 undefined，則設為空陣列；否則保留原值\n  groups[key] = groups[key] ?? [];\n  groups[key].push(user);\n  return groups;\n}, {});\n\n\nreturn {\n  originalData: apiData,\n  transformedDtat :{\n    flattenedUsers: flattenedUsers,\n    csvFormat: csvData,\n    emailList: emailList,\n    contactCards: contactCards,\n    groupedByTheme: groupedByTheme\n  },\n  statistics: stats,\n  metadata: {\n    processedAt: new Date().toISOString(),\n    originalTotoa: apiData.metadata.total,\n    transformedTotal: flattenedUsers.length\n  }\n}\n"
+      },
+      "id": "11a76afa-b800-42d0-a622-f4ef2f17b570",
+      "name": "Data Format Converter",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        672,
+        192
+      ],
+      "typeVersion": 2
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Complex API Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complex API Response": {
+      "main": [
+        [
+          {
+            "node": "Data Format Converter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c4b18399-4350-49ff-a01e-656a7edd91e3",
+  "meta": {
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "7zNZhHVoYDmqnGH9",
+  "tags": []
+}

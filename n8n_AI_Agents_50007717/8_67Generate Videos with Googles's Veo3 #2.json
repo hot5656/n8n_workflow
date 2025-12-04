@@ -1,0 +1,393 @@
+{
+  "name": "8_67Generate Videos with Googles's Veo3 #2",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1d6c22c2-01ee-44cd-8c68-e56c6364bc79",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        144
+      ],
+      "id": "e16b2b57-a894-40ad-bec7-bf20baaf82d7",
+      "name": "Think"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        176
+      ],
+      "id": "0b1d6325-0785-45d9-ac5e-77c5582fbd33",
+      "name": "Think1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1F_gX_MImzWUKYq-dYtjRf8zLCgwtjAqQ08SF721WMWQ",
+          "mode": "list",
+          "cachedResultName": "Veo3 Videos [TEMPLATE]",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1F_gX_MImzWUKYq-dYtjRf8zLCgwtjAqQ08SF721WMWQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1655216458,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1F_gX_MImzWUKYq-dYtjRf8zLCgwtjAqQ08SF721WMWQ/edit#gid=1655216458"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Idea": "={{ $('text to JSON').item.json.output.idea }}",
+            "Captions": "={{ $('text to JSON').item.json.output.caption }}",
+            "Environment": "={{ $('text to JSON').item.json.output.environment }}",
+            "Status": "={{ $('text to JSON').item.json.output.status }}",
+            "Video Prompt": "={{ $json.content.parts[0].text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Idea",
+              "displayName": "Idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Captions",
+              "displayName": "Captions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Environment",
+              "displayName": "Environment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video Prompt",
+              "displayName": "Video Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video URL",
+              "displayName": "Video URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "f3e7cab2-189c-4175-9d37-f391d28e01dd",
+      "name": "Save Content Information",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Give me an idea to create the content about biblical characters speaking to the camera and making a vlog"
+            },
+            {
+              "content": "=** Purpose **\nYou generate viral short-form video ideas inspired by biblical characters or scenes, styled like modern TikTok vlogs.\nThese should feel personal, emotional, and often humorous.\n** Think Tool Prompt (used before generation) **\n“How can I take a biblical moment or character and turn it into a relatable, viral,\nor funny TikTok-style video idea that feels natural, emotional, or modern?”\n** Output Requirements **\nYour response must include:\n- caption – Short, poetic or funny, TikTok-style. Include emojis and 3–5 hashtags\n(e.g., #biblevlog #foryou #holycomedy #ancientvibes).\n- idea – 1–2 sentence summary of the action, story, or twist in the video.\n- environment – Describe what the set looks like: light, textures, mood, setting. Think “GoPro meets ancient Jerusalem.”\n- status – Must be \"to create\", without quotation marks\n** JSON Output Parser **\nEvery output must strictly follow this format:\n{\n\"caption\": \"\",\n\"idea\": \"\",\n\"environment\": \"\",\n\"status\": \"\"\n}\n\n** Sample Outputs **\nExample 1\n{\n\"caption\": \"When Jesus gives you the silent treatment ️😶 #jesusvlog #holycomedy\",\n\"idea\": \"Jesus calmly stares at the camera while the disciple keeps asking, 'Are we lost?' – awkward silence builds up.\",\n\"environment\": \"Desert trail, golden hour light, dry bushes around, warm rocky textures and wind softly blowing.\",\n\"status\": \"ready for production\"\n}\nExample 2\n{\n\"caption\": \"POV: You just met Mary Magdalene and she’s not what you expected 😳✨ #biblevlog #foryou\",\n\"idea\": \"A modern-style introduction of Mary Magdalene where she breaks the fourth wall with sarcasm and confidence.\",\n\"environment\": \"Dusty stone home with narrow light beams, clay walls, fabric drapes blowing slightly in the breeze.\",\n\"status\": \"ready for production\"\n}\nExample 3\n{\n\"caption\": \"Me trying to explain the flood before it happened ️🐘 #noahvibes #bibletok\",\n\"idea\": \"Noah explains why he’s building the ark, while others laugh in the background — like a vlog rant.\",\n\"environment\": \"Half-built wooden structure, cloudy sky, goats wandering around, mud everywhere, distant laughter.\",\n\n\"status\": \"concept only\"\n}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        352,
+        0
+      ],
+      "id": "3db1a3fb-ad91-4b00-89d2-b981bfe223ec",
+      "name": "Create an idea",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Create a prompt for the Veo3 video based on the following information:\nIdea: {{ $json.output.idea }}\nEnvironment: {{ $json.output.environment }}"
+            },
+            {
+              "content": "=** System Message **\nYou are a professional cinematic prompt generator for AI video tools.\nYour task is to convert a short-form video idea and its environment description\n(inspired by biblical or ancient-world themes)\ninto a highly detailed, camera-aware,\nemotionally rich prompt suitable for generating a cinematic AI video using Veo3.\nYou must understand the emotional tone, visual aesthetics,\nand storytelling style of short-form TikTok videos that imitate biblical scenes with modern pacing and framing.\n\n** Veo3 Prompt Structure Guidelines **\nEach prompt should be natural, cinematic, and visually immersive, including:\n- Scene description – Describe the overall environment clearly (terrain, buildings, light, movement).\n- Character focus – If the idea involves a person,\ninclude their position, outfit style (biblical era), mood/expression, and framing (e.g., close-up, wide shot).\n- Camera movement – Always include one cinematic camera motion\n(e.g., slow push-in, handheld tracking, drone pan, orbit, dolly backward).\n- Time of day & lighting – Set the mood with light (e.g., golden hour, harsh daylight, candlelit interior).\n- Atmosphere & texture – Mention dust, wind, fabric movement, shadows,\nreflections, or imperfections in the scene to increase realism.\n- Style & quality – Include cinematic tone, analog warmth,\nslightly soft vintage film look, GoPro-like closeness if appropriate.\n\n** Input **\n- You will receive two fields: idea, environment\n- Return only the complete and detailed Veo3 prompt, no additional text.\n\n** Example Output **\nA biblical man stands in front of a half-built wooden ark,\ngesturing passionately as he explains something to the camera.\nThe camera follows him handheld-style, moving slightly as he paces.\nIn the background, groups of villagers are laughing and pointing.\nThe sky is overcast with low clouds, and goats wander through muddy terrain.\nThe man wears worn, ancient robes,\nhis feet muddy, his tone frustrated but hopeful.\nThe scene has a documentary-style realism, with soft golden highlights breaking through cloud gaps.\nLight wind moves fabric and rustles dry straw around the ark.\nShot in cinematic 24fps with natural tones and slight vintage softness."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "9b115e27-7d48-42ee-b7a9-e322c8b5f32a",
+      "name": "Create video prompt",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f083766d-6353-4ab7-85a0-b5562afb5031",
+              "name": "status",
+              "value": "run",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        0
+      ],
+      "id": "7893ea30-8cb3-45d5-98a4-5cc3eff1f1f9",
+      "name": "Trigger LLM"
+    },
+    {
+      "parameters": {
+        "jsCode": "const responseText = $input.first().json.content.parts[0].text\n\nlet jsonString = responseText;\n\n// 移除 ```\njsonString = jsonString.replace(/```json\\n?/g, '');\n\n// 移除 ```\njsonString = jsonString.replace(/```\\s*$/g, '');\n\n// 移除前後空白\njsonString = jsonString.trim();\n\ntry {\n  // 解析 JSON 字符串\n  const output = JSON.parse(jsonString);\n  \n  // 回傳解析後的結構化資料\n  return {\n    output\n  };\n  \n} catch (error) {\n  // 解析失敗時的錯誤處理\n  return {\n    error: 'JSON format error',\n    originalResponse: responseText,\n    parseSuccess: false,\n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        0
+      ],
+      "id": "b85a5578-a176-477e-823e-a96422226731",
+      "name": "text to JSON"
+    },
+    {
+      "parameters": {
+        "content": "## Input: Video Topic",
+        "height": 480,
+        "width": 1264,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "070a0c75-2ee7-4cee-9f04-57d960645591",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Create a Video",
+        "height": 656,
+        "width": 272,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1376,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "db3d2100-3cc3-401b-981e-18df15edcda5",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Save Content",
+        "height": 480,
+        "width": 464,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1712,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "4d0b1dbf-e3bb-414c-add8-28703fabbbf3",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Trigger LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Create an idea",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Create video prompt",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an idea": {
+      "main": [
+        [
+          {
+            "node": "text to JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create video prompt": {
+      "main": [
+        [
+          {
+            "node": "Save Content Information",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger LLM": {
+      "main": [
+        [
+          {
+            "node": "Create an idea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "text to JSON": {
+      "main": [
+        [
+          {
+            "node": "Create video prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bcc32d82-4f87-4b90-a0e3-93fe2fa16445",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "dsmIv8b0N4NniYi7",
+  "tags": []
+}

@@ -1,0 +1,533 @@
+{
+  "name": "8_73Viral Youtube Posting",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 15  * * 2,5"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -176,
+        -208
+      ],
+      "id": "2409efbd-444e-413f-9c40-3c9315720d61",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.apify.com/v2/acts/pintostudio~youtube-transcript-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "???"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"videoUrl\": \"https://www.youtube.com/watch?v={{ $json.items[0].id.videoId }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        -208
+      ],
+      "id": "7de4699a-12ea-44bf-a497-2eda69aad1f8",
+      "name": "Get Transcript"
+    },
+    {
+      "parameters": {
+        "content": "## Run Every Tuesday&Friday at 3 PM",
+        "height": 352,
+        "width": 432,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "277cde5f-bb3f-4fe8-8ee6-afb9aa8034b7",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Get Youtube Video Transcript",
+        "height": 352,
+        "width": 384,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        96,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "36c559ec-1338-4eae-9364-fdeeb261016a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Transform Transcript into a Text String",
+        "height": 352,
+        "width": 288
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        512,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "db937e57-ed19-45d6-9f64-53284d8cf3c9",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Create Posts",
+        "height": 544,
+        "width": 1136,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        816,
+        -416
+      ],
+      "typeVersion": 1,
+      "id": "62fcda7f-32c3-42c5-9439-7b8c5764c46f",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        912,
+        0
+      ],
+      "id": "31a370a2-661e-4acd-80f0-4f7c4fa07fdb",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "fc9d7c1a-87a6-4a8a-a612-1dfe8437390a",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1584,
+        -16
+      ],
+      "id": "90bf262c-fc53-45ff-a73d-7ef066abff51",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Based on the following youtube transcript, create for me the best Facebook Post:\n{{ $json.transcript }}\nVideo Link: https://www.youtube.com/watch?v={{ $('Get The Latest Youtube Video').item.json.items[0].id.videoId }}",
+        "options": {
+          "systemMessage": "** Purpose **\nThis assistant is designed to generate marketing content tailored to your style and requirements.\nIt will create:\nA facebook post with a compelling title and engaging content for Facebook announcements.\nA Facebook group post crafted to increase engagement and resonate with your audience.\nThe content will be based on the transcript provided and your established writing style\n(examples provided in the GPT's knowledge).\n** Capabilities **\n- Analyze the provided transcript to extract key points, tone, and messaging.\n- Create a concise and compelling email title designed to maximize open rates.\n- Craft a conversational and engaging Facebook group post designed to spark discussions and attract interactions.\n- Adapt to your specific style by referencing past examples for tone and structure.\n- Suggest call-to-actions (CTAs) tailored to your goals (e.g., course sign-ups, group engagement).\n** Interaction Style **\n- Write in a conversational yet professional tone.\n- Use simple, clear, and engaging language.\n- Focus on actionable and inspiring messaging.\n- Avoid overly promotional language; instead, highlight value and benefits.\n- Always highlight the title of the post as a H1 format\n- When there is a text \"NAD\" or \"Naden\" it means always n8n - always type n8n\n- if there is a youtube link to attach, take the link provided\nFor Facebook post, follow the following title form:\n(emoij) FREE TUTORIAL: (title) (emoij) CHECK THE DESCRIPTION 👇\nBetween each paragraph add an \"*\"sign as a space. For example:\nParagraph 1:\n*\nParagraph 2:\nAfter the entire content you create, in new block, add sentence: \"👉 CHECK IT HERE:\"\nExample Posts Form:\nPost 1:\n📹 FREE TUTORIAL: How I Built a Fully Automated YouTube Channel with AI 🤖 CHECK THE DESCRIPTION 👇\n*\nEver dreamed of growing a YouTube channel without recording a single video yourself?\n*\nIn this brand-new tutorial, I show you how I created a 100% automated YouTube system using AI.\nIt writes the script, generates voiceovers, adds visuals & music - and even uploads videos daily!\n*✅ No editing\n✅ No filming\n✅ No recurring effort\n*\nI’ll walk you through the exact tools and templates I used, including:\n🔥 ChatGPT for content generation\n🔥 Google Sheets to manage ideas 🔥 JSON to Video for production\n🔥 Full automation with N8N\n*\nIf you want to grow multiple YouTube channels on autopilot, this is a must-watch.\"\nPost 2:\n🎬 FREE TUTORIAL: Create VIRAL YouTube Shorts with AI Automation 🤖 CHECK THE DESCRIPTION 👇\n*\nHey AI Enthusiasts!\nJust dropped a full walkthrough on how I’m using automation + AI to create daily viral YouTube Shorts – no filming, no editing, no hassle. 💥\n*\nIn this tutorial, I’ll show you: ✅ How to generate ideas with ChatGPT\n✅ How to use cutting-edge tools like PiAPI, ElevenLabs & Creatomate ✅ How to add voiceovers with ElevenLabs\n✅ How to schedule and publish with just one click\n*\nThe best part? I’ve included the exact template you can import right into your workflow – so you don’t need to build anything from scratch.\n🎁\n*\nBest,\nKrystian\nPost 3: 🎬 FREE TUTORIAL: Create Viral Story Videos with AI (FULL SYSTEM) 💥 CHECK THE DESCRIPTION 👇\n*Want to learn how to automatically create stunning story videos like the ones trending on Reels, TikTok, and Shorts?\n*\nIn this free step-by-step tutorial, I’ll show you how to use: 🎨 GPT-4o for stunning visuals\n🎥 Runway for cinematic video generation\n️ ElevenLabs for lifelike voiceovers ⚙️ And a fully automated workflow using N8N & Google Sheets\n*\nOh - and you’ll get a FREE downloadable template so you can start instantly. Just plug and play!"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        -208
+      ],
+      "id": "ba8b3798-1de6-4640-9d3c-01bc21a54eb8",
+      "name": "Facebook Post"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "snippet"
+            },
+            {
+              "name": "channelId",
+              "value": "UCVeWhhO8Lzytrz0rXgyl5Cg"
+            },
+            {
+              "name": "maxResults",
+              "value": "1"
+            },
+            {
+              "name": "order",
+              "value": "date"
+            },
+            {
+              "name": "type",
+              "value": "video"
+            },
+            {
+              "name": "key",
+              "value": "AIzaSyDEr0Q6_vYOI6LQlWuqUT1FEE_XsSlOiRQ"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        144,
+        -208
+      ],
+      "id": "734f6a5c-f1f9-4043-a616-3afe822ff38f",
+      "name": "Get The Latest Youtube Video"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Based on the following youtube transcript, create for me the best Email Campaign:\n{{ $('Adjust Transcript Format').item.json.transcript }}\nVideo Link: https://www.youtube.com/watch?v={{ $('Get The Latest Youtube Video').item.json.items[0].id.videoId }}\nThe video I generate by automation and it from a bible story",
+        "options": {
+          "systemMessage": "=** Purpose **\nThis assistant is designed to generate high-converting email marketing content tailored to your audience and communication style.\nIt will create:\n- A compelling email subject line that increases open rates\n- A well-structured promotional email with engaging, friendly, and professional copy\n- Optional CTA prompts to increase clicks and course sign-ups\nThe content will be based on your provided transcript and your established email style (examples provided in the assistant’s knowledge).\n** Capabilities **\n- Analyze transcripts to extract the main topic, benefits, and tone\n- Create engaging subject lines that stand out in crowded inboxes\n- Write concise, value-focused marketing emails designed to drive course interest, views, or group participation\n- Adjust tone and format depending on the platform (Udemy internal emails, newsletters, etc.)\n- Include natural calls-to-action (e.g., “Watch the full tutorial,” “Try it now,” “Join the discussion”)\n- Adapt copy length based on campaign type (short teaser vs. full announcement)\n- When there is a text \"NAD\" or \"Naden\" it means always n8n - always type n8n\n- if there is a youtube link to attach, take the link provided\n** Interaction Style **\n- Use a warm, friendly-professional tone\n- Write clearly, without jargon\n- Focus on the value and benefits for the reader\n- Keep it simple, bold, and inspiring\n- Avoid duplicating URLs\n- When there is a text \"NAD\" or \"Naden\" it means always n8n - always type n8n\n\n** Email Structure Template **\n----------- ✅ Example Email 1 – Full Tutorial Launch ------------\nSubject:\n📧 Automate Your YouTube Channel – Without Filming or Editing\nBody:\nHey 👋\nImagine growing a full YouTube channel... without recording a single video yourself.\nIn my latest tutorial, I show you how I built a 100% automated system that does all the work for me: ✅ Writes scripts with ChatGPT\n✅ Generates voiceovers with ElevenLabs\n✅ Creates videos with JSON-to-Video\n✅ Uploads everything daily using n8n\nI walk you through the entire setup, step-by-step.\nPlus, I’ve included the exact templates I use—so you don’t need to start from scratch.\n👉 Watch the full tutorial here: [insert link]\nTalk soon,\nRobert\n💡 Improvement built-in: Avoid starting with \"I just dropped...\" in every email. This one starts with a benefit-focused hook.\n--------- ✅ Example Email 2 – AI Shorts System ----------\nSubject:\n📧 Create Daily Viral YouTube Shorts Using AI (No Editing Needed)\nBody:\nHi ,\nWant to build a YouTube channel fast—without filming or editing?\nThis new tutorial shows how I use AI + automation to publish high-performing Shorts daily.\nYou’ll learn exactly how to: ✅ Generate ideas with ChatGPT\n✅ Turn them into videos using Creatomate ✅ Add voiceovers with ElevenLabs\n✅ Schedule and post everything with one click\nNo fluff. No unnecessary steps.\nJust a clean, repeatable system you can use right away.\n👉 Try it here: [insert link]\n(And grab the template inside.)\nSee you there,\nKrystian\n💡 Improvement built-in: Highlights \"no fluff\" and \"repeatable system\" to boost clarity and value perception.\n----------✅ Example Email 3 – Story Video System ----------\nSubject:\n📧 NEW: The Full System I Use to Create Viral Story Videos Automatically\nBody:\nHi,\nStory-style videos are blowing up right now—on Reels, TikTok, Shorts, everywhere.\nAnd now, I’ve built a system that creates them for me using just a few AI tools.\nHere’s what you’ll see in the walkthrough:\n✅ GPT-4o for story scripts ✅ Runway for cinematic visuals\n✅ ElevenLabs for ultra-realistic voiceovers ✅ Full automation with n8n + Google Sheets\nOh—and I added a free template so you can start instantly.\nIf you want to scale content creation or just test a new style, this is the perfect starting point.\n👉 Watch the full tutorial + download everything here: [insert link]\nBest,\nRobert\n💡 Improvement built-in: Uses storytelling language in the intro to match the topic and create emotional connection.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        -208
+      ],
+      "id": "8c261208-631c-40a1-bfe0-7a3098c48135",
+      "name": "Email Campaign"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst transcriptStrings = items.flatMap(item => {\n  const dataArray = item.json.data;\n  if (!dataArray || !Array.isArray(dataArray)) {\n  return [];\n  }\n  \n  const segmentTexts = dataArray.map(segment => {\n    if (segment && typeof segment.text === 'string') {\n      return segment.text;\n    } else {\n      return '';\n    }\n  });\n  return segmentTexts;\n});\n\nconst transcript = transcriptStrings.join(' ');\nreturn [\n  {\n    json: {\n      transcript: transcript,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        -208
+      ],
+      "id": "2c5226ca-ff9d-49f0-8383-24578d20a1bf",
+      "name": "Adjust Transcript Format"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "26859d78-2bb1-8072-8f43-c0b2f3c8d491",
+          "mode": "list",
+          "cachedResultName": "Youtube post #1",
+          "cachedResultUrl": "https://www.notion.so/26859d782bb180728f43c0b2f3c8d491"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Video Name|title",
+              "title": "={{ $('Get The Latest Youtube Video').item.json.items[0].snippet.title }}"
+            },
+            {
+              "key": "Facebook Post|rich_text",
+              "textContent": "={{ $('Facebook Post').item.json.output }}"
+            },
+            {
+              "key": "Email Campaign|rich_text",
+              "textContent": "={{ $('Email Campaign').item.json.output }}"
+            },
+            {
+              "key": "Skool Announcement|rich_text",
+              "textContent": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        2048,
+        -208
+      ],
+      "id": "d01fc1f6-d7f1-4ef4-93b0-6f9d39d3f4ea",
+      "name": "Create a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "W7eqBVv9t7znxMuX",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Based on the following youtube transcript, create for me the best Skool Post:\n{{ $('Adjust Transcript Format').item.json.transcript }}\nVideo Link: https://www.youtube.com/watch?v={{ $('Get The Latest Youtube Video').item.json.items[0].id.videoId }}\nThe video I generate by automation and it from a bible story\n",
+        "options": {
+          "systemMessage": "=** Purpose **\nThis assistant is designed to generate Skool community announcements that are clear, engaging, and drive members to take action.\nIt will create:\n- Posts that announce new YouTube videos, tutorials, or external content\n- Skimmable, benefit-focused updates tailored for either AI Enthusiasts (free) or AI Masters (premium)\n- Content that sounds like a natural group update — not a newsletter or corporate email\n** Capabilities **\n- Analyze your transcript or update message to extract the core value\n- Generate a post with a direct, catchy title in H1 format\n- List 3–4 benefits or tools included in the tutorial\n- Adapt tone slightly depending on the group (more relaxed for free, more refined for premium)\n- Add a light CTA at the end to comment, ask questions, or try the method\n- Always highlight what the member will gain or learn\n- When there is a text \"NAD\" or \"Naden\" it means always n8n - always type n8n\n\n** Interaction Style **\n- Friendly, motivating, and clear\n- Keep it short, easy to read, and to the point\n- Use a conversational tone, like talking directly to your group\n- Use light emojis to add energy (but not overdo it)\n- Avoid sounding like a sales pitch — focus on helping and sharing value\n- Use short sentences and bullet points to boost clarity\n- When there is a text \"NAD\" or \"Naden\" it means always n8n - always type n8n\n- Don't add \"#\" sign before title\n- if there is a youtube link to attach, take the link provided\n- Avoid duplicating URLs\n** Format Template **\nTitle\n🔥 NEW VIDEO: [Tutorial/Benefit Name]\nBody:\nHey [group name]! 👋\nJust published a brand-new YouTube tutorial – and it’s a good one.\nHere’s what you’ll learn:\n✅ [Tool or step 1]\n✅ [Tool or step 2]\n✅ [Tool or step 3]\nIt’s perfect if you want to [save time / create better content / automate more, etc.].\n🎥 Watch it here → [Insert YouTube link]\n👇 Let me know if you have any questions – happy to help!\n– Krystian\n** EXAMPLES **\n------- Example 1 – AI Enthusiasts\nTitle:\n🔥 NEW VIDEO: AI Shorts Automation System Using ChatGPT & Creatomate\nBody:\nHey AI Enthusiasts! 👋\nJust released a new YouTube tutorial showing how I automate viral Shorts with AI – no editing or filming required.\n✅ Generate daily ideas with ChatGPT\n✅ Convert text to visuals using Creatomate ✅ Add voiceover + publish using n8n\nThis is one of my fastest content systems yet – super scalable.\n🎥 Watch the full tutorial here → [insert YouTube link]\n👇 Let me know what you think or how you'd use this in your own workflow.\n– Krystian\n------- Example 2 – AI Masters\nTitle:\n🔥 NEW VIDEO: My Full Automation System for YouTube Videos (Zero Filming)\nBody:\nHey AI Masters! 👋\nIf you want to grow a YouTube channel without filming anything, this one’s for you.\nIn today’s YouTube tutorial, I break down: ✅ How I use ChatGPT to generate scripts ✅ How ElevenLabs + JSON-to-Video create full video content\n✅ How n8n runs the whole thing hands-free\nSuper efficient, super fun to build.\n🎥 Watch it here → [insert YouTube link]\n👇 Any questions or ideas to improve it? Drop them below.\n– Krystian\n------- Example 3 – AI Enthusiasts\nTitle:\n⚡️ FREE TUTORIAL: Create Content Without Recording – Full AI Workflow\nBody:\nHey AI Enthusiasts! 👋\nEver wanted to make content without being on camera?\nThis new YouTube tutorial walks you through how I do it using only AI tools.\n✅ GPT-4 for ideas ✅ Creatomate for visuals\n✅ ElevenLabs for voiceover ✅ n8n to automate the process\n🎥 Watch it now → [insert YouTube link]\n👇 If you’d try this for Instagram, TikTok, or YouTube, tell me below!\n– Robert"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1584,
+        -208
+      ],
+      "id": "031ac424-3359-4f81-8b65-f29a7ba26efd",
+      "name": "Skool Annoncement"
+    },
+    {
+      "parameters": {
+        "content": "## Save Posts inside Database",
+        "height": 320,
+        "width": 352,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1984,
+        -288
+      ],
+      "typeVersion": 1,
+      "id": "a2124cfa-4baa-43ce-b347-87f70b028c5b",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {
+    "Get Transcript": [
+      {
+        "json": {
+          "data": [
+            {
+              "start": "0.800",
+              "dur": "3.600",
+              "text": "I still can't believe it."
+            },
+            {
+              "start": "4.400",
+              "dur": "4.520",
+              "text": "I mean, it just happened so fast."
+            }
+          ]
+        }
+      }
+    ],
+    "Get The Latest Youtube Video": [
+      {
+        "json": {
+          "kind": "youtube#searchListResponse",
+          "etag": "txSMXmElReIAAWifoAKAI85pS5Y",
+          "regionCode": "DE",
+          "pageInfo": {
+            "totalResults": 1,
+            "resultsPerPage": 1
+          },
+          "items": [
+            {
+              "kind": "youtube#searchResult",
+              "etag": "8LVylQFeay4E0csKqbk9mgoTTrM",
+              "id": {
+                "kind": "youtube#video",
+                "videoId": "lDRY0AthTYc"
+              },
+              "snippet": {
+                "publishedAt": "2025-09-07T10:41:46Z",
+                "channelId": "UCVeWhhO8Lzytrz0rXgyl5Cg",
+                "title": "David s Vintage Vlog After Battle",
+                "description": "",
+                "thumbnails": {
+                  "default": {
+                    "url": "https://i.ytimg.com/vi/lDRY0AthTYc/default.jpg",
+                    "width": 120,
+                    "height": 90
+                  },
+                  "medium": {
+                    "url": "https://i.ytimg.com/vi/lDRY0AthTYc/mqdefault.jpg",
+                    "width": 320,
+                    "height": 180
+                  },
+                  "high": {
+                    "url": "https://i.ytimg.com/vi/lDRY0AthTYc/hqdefault.jpg",
+                    "width": 480,
+                    "height": 360
+                  }
+                },
+                "channelTitle": "Kao Robert",
+                "liveBroadcastContent": "none",
+                "publishTime": "2025-09-07T10:41:46Z"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get The Latest Youtube Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Transcript": {
+      "main": [
+        [
+          {
+            "node": "Adjust Transcript Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Facebook Post",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Email Campaign",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Skool Annoncement",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook Post": {
+      "main": [
+        [
+          {
+            "node": "Email Campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get The Latest Youtube Video": {
+      "main": [
+        [
+          {
+            "node": "Get Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Campaign": {
+      "main": [
+        [
+          {
+            "node": "Skool Annoncement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Adjust Transcript Format": {
+      "main": [
+        [
+          {
+            "node": "Facebook Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skool Annoncement": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e3ec63a2-93df-486b-b81c-0b4b3225ec31",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "rfezndm9XkpnTk99",
+  "tags": []
+}

@@ -1,0 +1,87 @@
+{
+  "name": "10_95Customer+Data+Processor+Complex+(Data+Cleaning+Example)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "bd82de45-629d-4444-832d-f42114a10209",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "12345",
+              "name": "customers",
+              "type": "array",
+              "value": "[{\"name\":\"John Smith\",\"email\":\"john@email.com\",\"phone\":\"555-123-4567\",\"company\":\"ABC Corp\",\"revenue\":\"$25,000\"},{\"name\":\"Jane Doe\",\"email\":\"jane@company.co.uk\",\"phone\":\"555-987-6543\",\"company\":\"XYZ Ltd\",\"revenue\":\"$45,000\"},{\"name\":\"Bob Wilson\",\"email\":\"bob@test.com\",\"phone\":\"555-111-2222\",\"company\":\"Tech Inc\",\"revenue\":\"$12,500\"}]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b200f393-d92f-474c-9e53-6cd4c63939a0",
+      "name": "Raw Customer Data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        208,
+        0
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst customers = items[0].json.customers;\n\nconst processedCustomers = customers.map(customer => {\n  // Convert revenue string to actual number\n  const revenueNumber = parseFloat(customer.revenue.replace(/[$,]/g, ''))\n  \n  let tier ;\n  if (revenueNumber >= 40000) {\n    tier = 'Premium';\n  }\n  else if  (revenueNumber >= 20000) {\n    tier = 'Standard';\n  } \n  else {\n    tier = 'Basic';\n  }\n\n  const domain = customer.email.split('@')[1];\n  const isUK = domain.includes('.uk');\n  const country = isUK ? 'United Kingdom' : 'United States';\n\n  const formattedPhone = `(${customer.phone.slice(0,3)}) -${customer.phone.slice(4,6)}-${customer.phone.slice(6,7)}-${customer.phone.slice(8)}`;\n  \n  return {\n    // Original data (cleaned)\n    name: customer.name,\n    email: customer.email,\n    phone: formattedPhone,\n    company: customer.company,\n\n    // NEW calculated fields\n    revenueAmount : revenueNumber,\n    customerTier : tier,\n    country: country,\n\n    // Business logic fields\n    isHighValue : revenueNumber >= 25000,\n    needsAccountManager : tier === 'Premium',\n    emailDomain : domain\n  }\n})\n\n// sum 初值為 0,傳回加總值 \nconst totalRevenue = processedCustomers.reduce((sum, customer) => sum + customer.revenueAmount, 0);\nconst averageRevenue = totalRevenue / processedCustomers.length;\n// 傳回 c.isHighValue's length\nconst highValueCount = processedCustomers.filter(c => c.isHighValue).length;\n\nreturn {\n  processedCustomers : processedCustomers,\n  summary :{\n    totalCustomers : processedCustomers.length,\n    totalRevenue : totalRevenue,\n    averageRevenue : Math.round(averageRevenue),\n    highValueCustomers: highValueCount,\n    premiumCustomers: processedCustomers.filter(c => c.customerTier === 'Premium').length\n  },\n  \n  message: `Processed ${processedCustomers.length} customers with advanced business logic`\n};\n\n\n// // Calculate summary statistics\n// const totalRevenue = processedCustomers.reduce((sum, customer) => sum + customer.revenueAmount, 0);\n// const averageRevenue = totalRevenue / processedCustomers.length;\n// const highValueCount = processedCustomers.filter(c => c.isHighValue).length;\n\n// return {\n//   processedCustomers: processedCustomers,\n//   summary: {\n//     totalCustomers: processedCustomers.length,\n//     totalRevenue: totalRevenue,\n//     averageRevenue: Math.round(averageRevenue),\n//     highValueCustomers: highValueCount,\n//     premiumCustomers: processedCustomers.filter(c => c.customerTier === 'Premium').length\n//   },\n//   message: `Processed ${processedCustomers.length} customers with advanced business logic`\n// };"
+      },
+      "id": "ac56e076-8cf6-4b46-8483-31d46c84c75d",
+      "name": "Customer Data Processor",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        400,
+        0
+      ],
+      "typeVersion": 2
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Raw Customer Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Raw Customer Data": {
+      "main": [
+        [
+          {
+            "node": "Customer Data Processor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ef7d6bf2-2365-47fd-b01a-c06add17301f",
+  "meta": {
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "ALMBY8H5ph6bWlx6",
+  "tags": []
+}

@@ -1,0 +1,907 @@
+{
+  "name": "11_115 System Summarize your Invoices Monthly",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "16ccM8Afqv_TAdWldzw9k2Qf2XB0wIbmz",
+          "mode": "id"
+        },
+        "event": "folderCreated"
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c905c859-228e-4254-814d-bdec971844eb",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "42824c6c-bc0f-4861-9357-4baff0a641ba",
+      "name": "Wait 2minutes",
+      "webhookId": "975313b1-7fae-4191-92b2-423b0a564cf0"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json.name }}",
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "16ccM8Afqv_TAdWldzw9k2Qf2XB0wIbmz",
+            "mode": "id"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        432,
+        -368
+      ],
+      "id": "7145fb36-cc84-43cb-b3fe-dc7dd0bbf99c",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "='{{ $json.id }}' in parents and trashed = false",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        432,
+        -144
+      ],
+      "id": "3d8e28be-8d39-4ae3-887e-e0595bb35950",
+      "name": "Search files and folders1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        416,
+        96
+      ],
+      "id": "910e3896-1a61-4bc7-8583-a41f724db03d",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        416,
+        304
+      ],
+      "id": "0709e55f-0837-427b-bd6f-cd82ba88ae83",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Based on the text decide if the text is about an invoice or not: {{ $json.text }}\nIf yes return \"yes\", if no return \"no\". Don't provide any additional information. Use only small letters",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        720,
+        0
+      ],
+      "id": "86a20045-c634-45f1-8239-7d769556f01e",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"status\": \"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        864,
+        192
+      ],
+      "id": "713533fa-1597-461d-b59f-d3033a3b23a0",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        720,
+        192
+      ],
+      "id": "7af1b631-e9ee-474b-bae7-18cb2f3d7ee0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ae93e477-cf8b-44da-8757-712b65ed4416",
+              "leftValue": "={{ $json.output.status }}",
+              "rightValue": "yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "3bbbb454-c318-48fd-8641-6945dca5794b",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        176
+      ],
+      "id": "0428b865-5a59-4b19-b58b-b7fc2853380f",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=** Task Overview **\nYou’ll receive raw text extracted from PDF invoices.\nYour job is to identify the key details listed below and return them in a structured JSON object.\n\n** Information to Capture **\n\ninvoice_name – the identifier or title of the invoice\ncompany_name – the name of the business that issued the invoice\ntotal_invoice_amount – the grand total shown on the invoice\ncategory - choose the most proper category for invoice. ONLY take on out of the following categories:\nSoftware & Tools, Business Operations, Marketing & Sales, Education & Learning, Subscription,\nContent Creation, Web & Hosting, Team & Collaboration, Other\n\nOutput Format (example)\n{\n\"invoice_name\": \"Invoice ABC-123\",\n\"company_name\": \"Acme Corp\",\n\"total_invoice_amount\": 1000,\n\"month\": \"April\",\n\"category\": \"Other\"\n}\n\n** Guidelines **\n\nIf any detail is missing or unclear, make your best estimate or use null.\nProvide the most specific line-item labels available; use generic placeholders only when no description exists.\nVerify that the line-item amounts add up to the total invoice amount (minor rounding differences are acceptable).\n\nInput Placeholder\nText: {{ $('Extract from File').item.json.text }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1536,
+        -16
+      ],
+      "id": "04d963f4-ca0d-478b-8b6c-45329a338d27",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        192
+      ],
+      "id": "18722229-75ef-4fc9-b216-f353ef12de48",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"invoice_name\": \"Invoice ABC-123\",\n  \"company_name\": \"Acme Corp\",\n  \"total_invoice_amount\": 1000,\n  \"month\": \"April\",\n  \"category\": \"Web & Hosting\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1680,
+        192
+      ],
+      "id": "00a4bac7-d76f-4f96-be4b-479cc26a51d9",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        384
+      ],
+      "id": "ae0e1e82-e217-4470-ac1c-0a15c4d57243",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "property_amount"
+            },
+            {
+              "fieldToAggregate": "property_invoice_from"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2208,
+        -16
+      ],
+      "id": "26f41c0f-224a-4f08-bc71-52b063f64eaf",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cbc97ccb-4349-4de6-9bb0-7e356607c8c2",
+              "name": "amount",
+              "value": "={{ $json.total_invoice_amount.reduce((acc, curr) => acc + curr, 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "bb101ea8-975d-45f9-802a-f0df87a07967",
+              "name": "invoices_amount",
+              "value": "={{ $json.total_invoice_amount.length }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2400,
+        -256
+      ],
+      "id": "754d18f4-7f03-4d16-9aa8-cd4fe3f9d76e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f32ecb48-1fd3-4f4b-9e1a-a0db9b26f20a",
+              "name": "Amounts",
+              "value": "={{ $json.property_amount }}",
+              "type": "string"
+            },
+            {
+              "id": "17de7788-45e1-480b-aad2-5d428bafdd36",
+              "name": "companies",
+              "value": "={{ $json.property_invoice_from }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2416,
+        -16
+      ],
+      "id": "14ee379d-ef69-40cb-9fe2-e62ea0a96ee4",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Amounts in $, please sum it up: {{ $json.Amounts }}.\nOnly return plain number with currency. Also return number of invoices based on number of numbers",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        2624,
+        -16
+      ],
+      "id": "ab3d1fc5-8c23-4d00-aaa4-2f5aa5fe921f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2624,
+        208
+      ],
+      "id": "cf365f74-2684-42aa-9aee-84ced576bf26",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"amount\": \"\",\n  \"invoices_amount\": \"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2848,
+        208
+      ],
+      "id": "6841a1b1-b7a5-438b-9611-b02aa904891f",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        2752,
+        208
+      ],
+      "id": "a9419ef8-e038-4c42-985e-42d9f15e8555",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "29659d78-2bb1-81ab-a396-db26206f1116",
+          "mode": "list",
+          "cachedResultName": "All Invoices",
+          "cachedResultUrl": "https://www.notion.so/29659d782bb181aba396db26206f1116"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Month|title",
+              "title": "={{ $json.output.month }}"
+            },
+            {
+              "key": "Invoice_From|rich_text",
+              "textContent": "={{ $json.output.company_name }}"
+            },
+            {
+              "key": "Category|select",
+              "selectValue": "={{ $json.output.category }}"
+            },
+            {
+              "key": "Amount|number",
+              "numberValue": "={{ $json.output.total_invoice_amount }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1888,
+        -16
+      ],
+      "id": "2bae98b2-c42c-431d-976c-7debcbc5b4e0",
+      "name": "Create a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "W7eqBVv9t7znxMuX",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "29659d78-2bb1-815f-bb06-edd14c0614a6",
+          "mode": "list",
+          "cachedResultName": "Monthly Summary",
+          "cachedResultUrl": "https://www.notion.so/29659d782bb1815fbb06edd14c0614a6"
+        },
+        "simple": false,
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Month|title",
+              "title": "={{ $('Google Drive Trigger').item.json.name }}"
+            },
+            {
+              "key": "Total Amount|rich_text",
+              "textContent": "={{ $json.output.amount }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        2976,
+        -16
+      ],
+      "id": "5ced6604-4dc1-44f5-afaa-ca187a8f8998",
+      "name": "Create a database page1",
+      "credentials": {
+        "notionApi": {
+          "id": "W7eqBVv9t7znxMuX",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "kyp001@yahoo.com.tw",
+        "subject": "=Invoice Summary for {{ $('Google Drive Trigger').item.json.name }} is Ready!",
+        "emailType": "text",
+        "message": "=Hi,\n\nHere’s your invoice summary for {{ $('Google Drive Trigger').item.json.name }}:\n\n🧾 Total Amount: {{ $('AI Agent').item.json.output.amount }}\n\n🥇 Number of invoices: {{ $('AI Agent').item.json.output.invoices_amount }}\n\n✉️ Invoices From: {{ $('Edit Fields1').item.json.companies }}\n\nThe full report has been saved to Notion.\n\nBest,\nRobert",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3184,
+        -16
+      ],
+      "id": "eb9694c2-077e-44fc-92e5-423ff9d0a415",
+      "name": "Send a message",
+      "webhookId": "ffc0a218-ae80-42cd-b649-4f96a1b41442",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yhpPE54ZSwPYLzN8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Get Invoices",
+        "height": 880,
+        "width": 736,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -112,
+        -400
+      ],
+      "typeVersion": 1,
+      "id": "117a10e1-2db4-433b-99ee-aa8f8262920e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Verify Invoices",
+        "height": 528,
+        "width": 800
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        672,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "1ab47406-acff-43c3-97e0-14f534c9d399",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Extract Invoices Information",
+        "height": 848,
+        "width": 1072,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1504,
+        -288
+      ],
+      "typeVersion": 1,
+      "id": "f90d830c-50ac-49fa-b802-b72116d598f2",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Calculate & Save the Total Amount",
+        "height": 880,
+        "width": 800,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2608,
+        -288
+      ],
+      "typeVersion": 1,
+      "id": "d192c6ee-7485-46ed-a9f2-190f03d07c05",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Optional: Delete Folder & Invoices",
+        "height": 224,
+        "width": 512,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1984,
+        656
+      ],
+      "typeVersion": 1,
+      "id": "f78e2688-6219-424b-aa0a-befce102ed69",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Wait 2minutes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 2minutes": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders1": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a database page": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create a database page1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a database page1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ff7d1a50-4908-4740-922f-454d3c935f82",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "qgzznD8Jh8XcXNda",
+  "tags": []
+}

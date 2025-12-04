@@ -1,0 +1,87 @@
+{
+  "name": "10_95Weather+Message+Generator+Example",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2ebf4c9f-eba0-4995-a707-26de5a0c4f2c",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "12345",
+              "name": "locations",
+              "type": "array",
+              "value": "[{\"city\":\"London\",\"temperature\":8,\"condition\":\"rainy\",\"humidity\":85},{\"city\":\"Miami\",\"temperature\":28,\"condition\":\"sunny\",\"humidity\":70},{\"city\":\"Chicago\",\"temperature\":5,\"condition\":\"snowy\",\"humidity\":60},{\"city\":\"Los Angeles\",\"temperature\":22,\"condition\":\"cloudy\",\"humidity\":65}]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "86a09d6c-9306-4ead-b836-4519bdcc2652",
+      "name": "Weather Data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        208,
+        0
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst locations = items[0].json.locations;\nconst weatherReports = locations.map( location => {\n  let message = '';\n  let recommendation = '';  \n\n  if (location.temperature < 10) {\n    message = `It's chilly in ${location.city} at ${location.temperature}°C`;\n    recommendation = 'Dress warm and bring a jacket!';\n  } else if (location.temperature > 25) {\n    message = `It's hot in ${location.city} at ${location.temperature}°C`;\n    recommendation = 'Perfect t-shirt weather!';\n  }\n  else {\n    message = `Bice weather in ${location.city} at ${location.temperature}°C`;\n    recommendation = 'Comfortable temperature today!';\n  }\n\n  if (location.condition.includes('rain')){\n    recommendation += ' Don\\'t forget your umbrella!'; \n  } else if (location.condition.includes('snow')){\n    recommendation += ' Watch out for slippery roads!'; \n  } else if (location.condition.includes('sunny')){\n    recommendation += ' great day to be outside!'; \n  }\n  \n  if (location.humidity > 80 ){\n    recommendation += ' High humidity - stay hydrated!'\n  }\n  \n  return {\n    city: location.city,\n    originalDate: location,\n    weatherMessage: message,\n    recommendation: recommendation,\n    alertLevel: location.temperature < 0 ? 'extreme' : \n      location.temperature < 10 ? 'low' :\n      location.temperature > 30 ? 'high' : 'normal'\n  };\n})\n\nreturn {\n  totalLocations: locations.length,\n  weatherReports : weatherReports,\n  generatedAt: new Date().toISOString()\n}\n\n"
+      },
+      "id": "03ab19f0-a8e2-4c0f-a487-7886faf87c39",
+      "name": "Weather Message Generator",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        400,
+        0
+      ],
+      "typeVersion": 2
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Weather Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weather Data": {
+      "main": [
+        [
+          {
+            "node": "Weather Message Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ab650476-aedf-4e5c-88bc-dd0cb244699b",
+  "meta": {
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "PH4xIPljDdRXYNGe",
+  "tags": []
+}

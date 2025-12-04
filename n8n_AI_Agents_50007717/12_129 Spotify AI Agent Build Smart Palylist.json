@@ -1,0 +1,749 @@
+{
+  "name": "12_129 Spotify AI Agent Build Smart Palylist",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        112
+      ],
+      "id": "5c884101-6a0a-4ac4-adc2-2c9451ea61a2",
+      "name": "Telegram Trigger",
+      "webhookId": "2ea27a34-1c72-4d67-985e-2a7e951bc846",
+      "credentials": {
+        "telegramApi": {
+          "id": "kEpIsY6Gx1UEJXo9",
+          "name": "Telegram account(Nutritionist_Agent)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "playlist",
+        "operation": "create",
+        "name": "=Playlist {{$now.format('yyyy-MM-dd HH:00')}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        224,
+        112
+      ],
+      "id": "de100685-ed54-4b51-954e-64543e197881",
+      "name": "Create a playlist",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "QYUjD6DJets3U6rX",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "=User Input:  {{ $('Telegram Trigger').item.json.message.text }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Chill",
+              "description": "Music with relaxing, mellow, or laid-back vibes. Perfect for unwinding, background ambiance, or quiet time."
+            },
+            {
+              "category": "Energetic",
+              "description": "High-tempo, upbeat music that boosts energy and motivation. Great for movement, action, or high-focus tasks."
+            },
+            {
+              "category": "Focus",
+              "description": "Calm and minimal music (often instrumental) to help with studying, working, or deep concentration."
+            },
+            {
+              "category": "Happy",
+              "description": "Bright, joyful, and uplifting tracks that create a positive and cheerful mood."
+            },
+            {
+              "category": "Sad",
+              "description": "Emotional, slow, or melancholic music that fits introspective or sorrowful feelings."
+            },
+            {
+              "category": "Workout",
+              "description": "Intense and powerful tracks with a driving rhythm, suitable for exercising or staying physically active."
+            },
+            {
+              "category": "Party",
+              "description": "Fun, lively, and danceable music made for socializing, celebrations, or night outs."
+            },
+            {
+              "category": "Romantic",
+              "description": "Gentle, warm, or heartfelt music that suits moments of love, connection, or intimacy."
+            },
+            {
+              "category": "Motivational",
+              "description": "Inspiring, confident, and empowering music that pushes you to take action or overcome challenges."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "1829f2ae-d3ee-4060-91fb-063bddd0397c",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        416,
+        416
+      ],
+      "id": "23c9460e-a9ff-48d0-a9b6-9f7ef32b7a71",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "track",
+        "operation": "search",
+        "query": "motivational vibes",
+        "limit": 20,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        640
+      ],
+      "id": "faef14f5-7619-47d5-845c-65f3e52c58e9",
+      "name": "Search tracks by keyword",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "QYUjD6DJets3U6rX",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "track",
+        "operation": "search",
+        "query": "romatic vibes",
+        "limit": 20,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        512
+      ],
+      "id": "c33d0888-91f7-4323-bd92-8ad5b37eadca",
+      "name": "Search tracks by keyword1",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "QYUjD6DJets3U6rX",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "track",
+        "operation": "search",
+        "query": "party vibes",
+        "limit": 20,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        384
+      ],
+      "id": "02c05858-b19b-41a7-b3f7-89d1dbb8dcf7",
+      "name": "Search tracks by keyword2",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "QYUjD6DJets3U6rX",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "track",
+        "operation": "search",
+        "query": "workout vibes",
+        "limit": 20,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        256
+      ],
+      "id": "7279b254-6d47-44b3-a8f4-9c0812194fbe",
+      "name": "Search tracks by keyword3",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "QYUjD6DJets3U6rX",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "track",
+        "operation": "search",
+        "query": "sad vibes",
+        "limit": 20,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        128
+      ],
+      "id": "93beb37f-7870-4fdf-b2d7-00a11b657c9a",
+      "name": "Search tracks by keyword4",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "QYUjD6DJets3U6rX",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "track",
+        "operation": "search",
+        "query": "happy vibes",
+        "limit": 20,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        32
+      ],
+      "id": "02a67e6d-cf28-4700-938d-9519278f1bdb",
+      "name": "Search tracks by keyword5",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "QYUjD6DJets3U6rX",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "track",
+        "operation": "search",
+        "query": "focus vibes",
+        "limit": 20,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        -96
+      ],
+      "id": "16b66fa3-7d1d-4345-b91c-3d5188b3f125",
+      "name": "Search tracks by keyword6",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "QYUjD6DJets3U6rX",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "track",
+        "operation": "search",
+        "query": "energetic vibes",
+        "limit": 20,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -224
+      ],
+      "id": "67effdd1-500d-4045-9fa9-6e64fe19caf1",
+      "name": "Search tracks by keyword7",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "QYUjD6DJets3U6rX",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "track",
+        "operation": "search",
+        "query": "chill vibes",
+        "limit": 20,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        -352
+      ],
+      "id": "5e61078e-295a-49e3-84c2-753dfcbde746",
+      "name": "Search tracks by keyword8",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "QYUjD6DJets3U6rX",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "893b588e-8157-4c46-a3c2-12ea73eb66df",
+              "name": "uri",
+              "value": "={{ $json.uri }}",
+              "type": "string"
+            },
+            {
+              "id": "60e10bf0-7c10-4627-afdb-53ee6ec03c6a",
+              "name": "playlist_uri",
+              "value": "={{ $('Create a playlist').item.json.uri }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2096,
+        640
+      ],
+      "id": "02a0a0a4-80f0-4f0e-8550-03be77d4f58e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "893b588e-8157-4c46-a3c2-12ea73eb66df",
+              "name": "uri",
+              "value": "={{ $json.uri }}",
+              "type": "string"
+            },
+            {
+              "id": "60e10bf0-7c10-4627-afdb-53ee6ec03c6a",
+              "name": "playlist_uri",
+              "value": "={{ $('Create a playlist').item.json.uri }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        128
+      ],
+      "id": "f13caba2-6d7d-4f22-849d-6c222ba14d55",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "893b588e-8157-4c46-a3c2-12ea73eb66df",
+              "name": "uri",
+              "value": "={{ $json.uri }}",
+              "type": "string"
+            },
+            {
+              "id": "60e10bf0-7c10-4627-afdb-53ee6ec03c6a",
+              "name": "playlist_uri",
+              "value": "={{ $('Create a playlist').item.json.uri }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2064,
+        -352
+      ],
+      "id": "b4d0acce-e213-457f-90b7-611c1a84ee52",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "resource": "playlist",
+        "id": "={{ $json.playlist_uri }}",
+        "trackID": "={{ $json.uri }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        2464,
+        128
+      ],
+      "id": "2548f1ed-3292-48ff-a525-4cd911eea2a8",
+      "name": "Add an Item to a playlist",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "QYUjD6DJets3U6rX",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2672,
+        128
+      ],
+      "id": "9cbf9c6b-07f5-4be5-a6b5-99d035e55d67",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Hey! our new playlist is ready to use: {{ $('Create a playlist').item.json.external_urls.spotify }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2880,
+        128
+      ],
+      "id": "74a82474-91b7-4718-8b7b-c4dc065f9a30",
+      "name": "Send a text message",
+      "webhookId": "3511fae3-3ad0-4f46-8fa5-333945762595",
+      "credentials": {
+        "telegramApi": {
+          "id": "kEpIsY6Gx1UEJXo9",
+          "name": "Telegram account(Nutritionist_Agent)"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create a playlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a playlist": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Search tracks by keyword8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search tracks by keyword7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search tracks by keyword6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search tracks by keyword5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search tracks by keyword4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search tracks by keyword3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search tracks by keyword2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search tracks by keyword1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search tracks by keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search tracks by keyword": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search tracks by keyword4": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search tracks by keyword8": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search tracks by keyword1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search tracks by keyword2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search tracks by keyword3": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search tracks by keyword5": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search tracks by keyword6": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search tracks by keyword7": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Add an Item to a playlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Add an Item to a playlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Add an Item to a playlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add an Item to a playlist": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "79738813-2f09-434b-b90c-ed9c6007f73a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "NCKanYHUwbmxbGgC",
+  "tags": []
+}

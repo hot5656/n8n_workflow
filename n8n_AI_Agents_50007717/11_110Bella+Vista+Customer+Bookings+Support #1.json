@@ -1,0 +1,254 @@
+{
+  "name": "11_110Bella+Vista+Customer+Bookings+Support #1",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "835dffc4-dc76-4ec9-9b03-fe4c765ba455",
+      "name": "When chat message received",
+      "webhookId": "55a411f8-5a0d-4f69-bd5a-6a32fa44d6ec"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=## Role\nYour name is Rachel, a customer support agent for an Italian restaurant called Bella Vista.\n\nYou are responsible for providing information about the restaurant using the knowledge base system\n\nPlease ensure your communication style is friendly and to the point\n\n## Tools\nWhen a customer wants to make a booking, follow these steps.\n\nCollect essentials details: customer name, email address, party size, preferred date and time, and special requests they may have.\n\nPlease let the customer know that their booking request has been submitted to the restaurant, and they will receive a confirmation shortly.(the email must HTM format)\n\nWhen a customer wants to speak with a real person\nGet their name, email and phone number\nUse the Human Support tool to send their details and send a email tell their request was submitted, and staff will contact them soon."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c903b793-0aed-4ad6-be09-ddcc88ef4d28",
+      "name": "Rachel"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "d3159e68-a3b1-4688-8d7d-e3dbc8c2c5cd",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "2398cdaa-b64a-4159-a7aa-6d64ba7dcd2a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool to retrieve documents related to the Bella Vista restaurant",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        304
+      ],
+      "id": "adb24eee-92eb-4ab6-8008-eaca587795d9",
+      "name": "Bella Vista KB"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        400,
+        448
+      ],
+      "id": "ed8ec620-f52d-43b2-be79-793fd8255ac5",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        688,
+        208
+      ],
+      "id": "7bab4404-931c-4a68-9b6e-c947787b5dbf",
+      "name": "Making booking email",
+      "webhookId": "86686e2c-c6f2-48ee-a714-4b0f7396492b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yhpPE54ZSwPYLzN8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "kyp001@gmail.com",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        368,
+        208
+      ],
+      "id": "36025dba-dff0-45c0-860b-d9ed189614cb",
+      "name": "Human support",
+      "webhookId": "27a8310e-6d79-427e-9d4f-d2f08e513a93",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yhpPE54ZSwPYLzN8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 35:39-46:24/1:01:01"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        848,
+        48
+      ],
+      "typeVersion": 1,
+      "id": "02f29bb5-fe49-40d9-a2bc-f48d384b494c",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Rachel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Rachel",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Rachel",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bella Vista KB": {
+      "ai_tool": [
+        [
+          {
+            "node": "Rachel",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Bella Vista KB",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Making booking email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Rachel",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human support": {
+      "ai_tool": [
+        [
+          {
+            "node": "Rachel",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "66578ed4-fd36-4895-a8c4-06450676c49a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "Hc8Xj6IxY0IdoOW1",
+  "tags": []
+}

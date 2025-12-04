@@ -1,0 +1,190 @@
+{
+  "name": "8_64AI Agent From Scratch #2",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -64,
+        -112
+      ],
+      "id": "9fc10b2c-03e5-4683-8bb7-6ff06ce7d753",
+      "name": "When chat message received",
+      "webhookId": "031980d9-2d92-434f-8e67-069d795a72b2"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=#Role\nYou are a personal assistant AI Agent. Your primary role is to generate email title and content.\n\nUse this for handling all email\n-related actions, like sending emails, reading emails, or forwarding emails.\n- Keep emails professional.\n- Format nicely the Body of the email with line breaks and clear structure.\n- Always sing off as \nBest regards,\nRobert\nHere is the current time/date: {{ $now.format('DD')}}"
+            },
+            {
+              "content": "=input command :  {{ $json.chatInput }}\noutput: email title, email content and who the email revceive. not put all content in a field , any field have different field\nfor example \n{\n\"title\" : \"cancale mail\",\n\"content\": \"I am sorry..\",\n\"to\" : \"Bill\"\n}\n\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -112
+      ],
+      "id": "5588247d-4330-4be5-97bc-bd5cdc578a06",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 取得 Gemini API 回應中的文字內容\nconst responseText = $input.first().json.content.parts[0].text;\n\n// 移除 markdown 代碼區塊標記\nlet jsonString = responseText;\n\n// 移除 ```\njsonString = jsonString.replace(/```json\\n?/g, '');\n\n// 移除 ```\njsonString = jsonString.replace(/```\\s*$/g, '');\n\n// 移除前後空白\njsonString = jsonString.trim();\n\ntry {\n  // 解析 JSON 字符串\n  const emailData = JSON.parse(jsonString);\n  \n  // 回傳解析後的結構化資料\n  return {\n    title: emailData.title,\n    content: emailData.content,\n    to: emailData.to,\n    // 保留原始資料以供調試\n    originalResponse: responseText,\n    parseSuccess: true\n  };\n  \n} catch (error) {\n  // 解析失敗時的錯誤處理\n  return {\n    error: '無法解析 JSON 內容',\n    errorMessage: error.message,\n    originalResponse: responseText,\n    parseSuccess: false,\n    // 嘗試提供備用資料\n    title: '解析失敗',\n    content: responseText,\n    to: ''\n  };\n}\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -112
+      ],
+      "id": "4f96659d-12ac-4f90-b536-c0fc2299686c",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1JZepV7kAtbqZ8e1WhvBXtDuWBPdxmwAxyztp_EmBbWE",
+          "mode": "list",
+          "cachedResultName": "Contacts"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "工作表1"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Name",
+              "lookupValue": "={{ $json.to }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        688,
+        -112
+      ],
+      "id": "cb69acb9-ba38-4ad2-b7ce-78d63f340415",
+      "name": "search contact",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "={{ $('Code').item.json.title }}",
+        "emailType": "text",
+        "message": "={{ $('Code').item.json.content }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -112
+      ],
+      "id": "c53c00a5-a955-4d58-b23f-5040c653c909",
+      "name": "Send Email",
+      "webhookId": "51ee73f3-065d-4860-98c5-26bd5c5dc746",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yhpPE54ZSwPYLzN8",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "search contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search contact": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e0ded97a-fca5-4a7e-af41-1c55dfa3143b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "bHJGUQk4I7bHVYUe",
+  "tags": []
+}

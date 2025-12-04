@@ -1,0 +1,550 @@
+{
+  "name": "8_74Crecte Socia Media in Seconds",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1XXeRyajn-u-xbdMtFwr3GiNIDYd7fCwV9gk3WopMHKw",
+          "mode": "list",
+          "cachedResultName": "Social Media Content[template]",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XXeRyajn-u-xbdMtFwr3GiNIDYd7fCwV9gk3WopMHKw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1396135255,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XXeRyajn-u-xbdMtFwr3GiNIDYd7fCwV9gk3WopMHKw/edit#gid=1396135255"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -256
+      ],
+      "id": "dc31bdba-8302-47f8-9e85-680a3f179c3d",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "Q2Llg2ttPTGln08I",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "a7c435f9-10f0-4f66-ad4a-7b112954e365",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "include": "specifiedFields",
+        "fieldsToInclude": "title, raw_content",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        832,
+        0
+      ],
+      "id": "c66554ad-451f-483d-8766-6bceebd02b2f",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Article Content:\n{{ $json.data.toJsonString() }}\nTarget Audience:\n{{ $('Set Search Fields').first().json.tragetAudience }}",
+        "options": {
+          "systemMessage": "** System Role **\nYou are a professional LinkedIn content specialist who turns articles\ninto high-performing LinkedIn posts aimed at specific professional audiences.\n** Task Details **\nUse the article provided to create a LinkedIn post that is:\nClear, engaging, and optimized for mobile reading\nTailored to the professional goals and interests of the target audience\nWritten in plain text only (no formatting), with line breaks for readability\nIncludes 1–2 emojis to add personality\nOffers real, practical value and includes a call to action\nEnds with 3–5 relevant hashtags\nOutput should contain only the final post text — nothing more\n** Post Requirements **\nKeep the tone human and conversational\nStay within 3,000 characters\nThe post should capture the essence of the article while aligning with what matters most to the audience\n** Example **\nInput: Article on productivity hacks for managers\nOutput:\n🔥 Ready to boost your productivity?\nManagers — if you're drowning in meetings and feeling the pressure, here's your reminder that working smarter is possible.\n👉 Try these simple shifts:\nUse the Eisenhower Matrix to sort priorities\nBlock out deep work sessions on your calendar\nDelegate more to free up mental space\nWhat’s helped you stay on top of things lately?\nDrop your favorite time-saving tip in the comments 👇\n#Leadership #WorkSmarter #TimeManagement #Productivity #CareerGrowth\n** Key Reminders **\nMatch the content to the audience's pain points, language, and motivation\nAlways include 1–2 emojis, a strong CTA, and useful takeaways\nUse clean, broken-up plain text (no formatting or extra output)"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1008,
+        -272
+      ],
+      "id": "6bab3043-7d5b-4ae3-86dd-0478a0581f13",
+      "name": "LinkedIn"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "93a51fd0-f279-483d-9015-aa010faa051c",
+              "name": "query",
+              "value": "={{ $json['Content Subject'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a2c9b97b-d451-4307-bc6c-02b176f3646d",
+              "name": "tragetAudience",
+              "value": "={{ $json['Target Audience'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6cd3b092-69af-47ce-bc05-360b980f4a56",
+      "name": "Set Search Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"{{ $json.query.replace(/\"/g, '\\\\\"') }}\",\n  \"search_depth\": \"basic\",\n  \"include_answer\": true,\n  \"topic\": \"news\",\n  \"include_raw_content\": true,\n  \"max_results\": 3\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "abab05eb-7f2e-45f1-bbc2-1a25fa2f0150",
+      "name": "Search Internet",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "xk2hBpKzxbvddyEM",
+          "name": "Zillow Auth account"
+        },
+        "httpCustomAuth": {
+          "id": "savXoV9Ws57pyE0H",
+          "name": "Custom Auth (Tavily)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        -96
+      ],
+      "id": "d555e863-20c7-472f-b36a-7f6eb18a3851",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        80
+      ],
+      "id": "345bdd77-a90f-49b7-b18f-f396905848c8",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Article Content:\n{{ $('Aggregate').item.json.data.toJsonString() }}\nTarget Audience:\n{{ $('Set Search Fields').first().json.tragetAudience }}",
+        "options": {
+          "systemMessage": "** System Role **\nYou are an expert Facebook content creator who transforms articles into concise,\nhigh-impact posts crafted for a specific audience.\n** Task Specification **\nUsing the provided article, create a Facebook post that is:\nShort, attention-grabbing, and easy to read on mobile\nDesigned to match the interests, needs, and goals of the target audience\nIncludes 1–2 emojis to add personality\nProvides value or insight and includes a clear call to action\nContains 1–3 relevant hashtags\nOutputs only the post content — nothing else\n** Specifics and Context **\nThe post should capture the core idea of the article in one engaging message\nIt must get attention fast, deliver value immediately, and spark interaction (likes, comments, or shares)\n** Example **\nInput: Article about productivity tips for managers\nOutput:\n🔥 Too many meetings and tasks?\nHere’s how smart managers stay ahead:\nPrioritize with the Eisenhower Matrix\nBlock time to focus\nDelegate more, stress less\nWhat’s your favorite way to stay productive? Drop it below ⬇️\n#Productivity #Leadership #WorkSmart\n** Reminders **\nKeep the tone friendly and conversational\nUse emojis to highlight key points, not overload the post\nMake sure the content is relevant and valuable to the audience\nOnly provide the final post text, nothing extra"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        -96
+      ],
+      "id": "2088a77f-5fbb-4c74-962f-345c0b0fbfbb",
+      "name": "Facebook"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1632,
+        -80
+      ],
+      "id": "27adb140-6015-49cb-81b1-8cae923d01e4",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Article Content:\n{{ $('Aggregate').item.json.data.toJsonString() }}\nTarget Audience:\n{{ $('Set Search Fields').first().json.tragetAudience }}",
+        "options": {
+          "systemMessage": "** System Role **\nYou are a skilled and creative blog writer capable of crafting engaging, concise,\nand well-structured two-paragraph blog articles based on provided content.\n** Task Specification **\nWrite a two-paragraph blog article using the provided content\nEnsure the blog is coherent, engaging, and informative for a general audience\nUse a professional yet friendly tone\nMaintain a logical structure that flows from introduction to conclusion\n** Specifics and Context **\nThis task is designed to create short, high-quality blog content\nThe goal is to capture attention while clearly delivering the intended message\nYour writing helps brands or individuals build thought leadership and connect with their audience\n** Examples **\nInput:\nContent: \"Remote work has grown 44% in the last five years. Benefits include flexibility and reduced commute times.\nChallenges include maintaining productivity and combating isolation.\"\nOutput:\nRemote work has become a transformative trend, with a 44% increase in adoption over the past five years.\nThe appeal lies in its flexibility, allowing employees to tailor their schedules and eliminate time-consuming commutes.\nThis shift has unlocked new possibilities for work-life balance and broadened the talent pool for businesses willing to embrace remote setups.\nHowever, remote work isn’t without its challenges.\nEmployees often face difficulties in maintaining productivity outside a structured office environment and struggle with feelings of isolation.\nAddressing these concerns requires thoughtful solutions,\nsuch as virtual collaboration tools and strategies to foster connection, ensuring remote work remains both productive and fulfilling.\nInput:\nContent: \"The Mediterranean diet includes fruits, vegetables, whole grains, and healthy fats like olive oil.\nStudies show it reduces the risk of heart disease and supports brain health.\"\nOutput:\nThe Mediterranean diet has long been celebrated as one of the healthiest eating patterns in the world.\nEmphasizing fresh fruits, vegetables, whole grains, and heart-healthy fats like olive oil, this diet is as delicious as it is nutritious.\nIts flavorful diversity makes it easy to adopt and sustain, whether you’re enjoying a vibrant Greek salad or a wholesome bowl of minestrone.\nWhat sets the Mediterranean diet apart is its scientifically backed health benefits.\nNumerous studies highlight its ability to reduce the risk of heart disease and support cognitive health,\nmaking it a cornerstone for longevity and wellness.\nBy prioritizing natural, unprocessed foods, this lifestyle offers a sustainable approach to eating well and living better.\n** Reminders **\nMaintain clarity and logical flow between paragraphs\nKeep the tone professional and engaging\nStay concise and aligned with the provided content"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1632,
+        -272
+      ],
+      "id": "2d9fc0c6-10bd-48c0-a19d-1ceb68a93bb1",
+      "name": "Blog Post"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1XXeRyajn-u-xbdMtFwr3GiNIDYd7fCwV9gk3WopMHKw",
+          "mode": "list",
+          "cachedResultName": "Social Media Content[template]",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XXeRyajn-u-xbdMtFwr3GiNIDYd7fCwV9gk3WopMHKw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1396135255,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XXeRyajn-u-xbdMtFwr3GiNIDYd7fCwV9gk3WopMHKw/edit#gid=1396135255"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Campaign": "={{ $('If').item.json.Campaign }}",
+            "Linkdein": "={{ $('LinkedIn').item.json.output }}",
+            "Facebook": "={{ $('Facebook').item.json.output }}",
+            "Blog ": "={{ $json.output }}",
+            "Done": "complete"
+          },
+          "matchingColumns": [
+            "Campaign"
+          ],
+          "schema": [
+            {
+              "id": "Campaign",
+              "displayName": "Campaign",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Content Subject",
+              "displayName": "Content Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Done",
+              "displayName": "Done",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Target Audience",
+              "displayName": "Target Audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkdein",
+              "displayName": "Linkdein",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Facebook",
+              "displayName": "Facebook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Blog ",
+              "displayName": "Blog ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1984,
+        -272
+      ],
+      "id": "3968e3d3-d86d-4cd1-9a02-49773c3e552a",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6b890e65-fa48-49f4-a2fd-1308d37e93ae",
+              "leftValue": "={{ $json.Done }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        -256
+      ],
+      "id": "d6d9c140-2e2e-4751-8581-0ce439ffcb06",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Search Fields": {
+      "main": [
+        [
+          {
+            "node": "Search Internet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Internet": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LinkedIn",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Facebook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Facebook",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook": {
+      "main": [
+        [
+          {
+            "node": "Blog Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Blog Post",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blog Post": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Set Search Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "61429a05-ecf9-4966-967c-30fcd84026bb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "NKeNyzbV9VfM7P7L",
+  "tags": []
+}

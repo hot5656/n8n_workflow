@@ -1,0 +1,143 @@
+{
+  "name": "API market upload",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -64
+      ],
+      "id": "f3f11afc-ac16-4d6b-acf8-d126f64fdf9a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1MN1wtb6wz1UcqNd-mPEjUoYlMHP_b83A",
+          "mode": "list",
+          "cachedResultName": "image_214c77b3d8e74bf3a52b905aa843ebc2",
+          "cachedResultUrl": "https://drive.google.com/file/d/1MN1wtb6wz1UcqNd-mPEjUoYlMHP_b83A/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -192,
+        -64
+      ],
+      "id": "64ad37ef-aa0d-4ec8-9413-febec370d9be",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://prod.api.market/api/v1/magicapi/image-upload/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "filename",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        48,
+        -64
+      ],
+      "id": "8dbae068-355f-4da5-9bd3-db227e9c448c",
+      "name": "API market upload",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "o280UUlG2gqqbFKw",
+          "name": "API Market upload"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.imgbb.com/1/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "f1d2c10eff562ca03298ffe431f88a43"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        464,
+        160
+      ],
+      "id": "3438539c-28dd-4cf0-b9a7-2afd5bf8c041",
+      "name": "imgbb upload1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "API market upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "529dcddf-0d37-49e9-a117-4c3ccfec2aa2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "eAkJzKuUDhNdwNKF",
+  "tags": []
+}

@@ -1,0 +1,104 @@
+{
+  "name": "4_25_Sync File Between Google Drive and Notion",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "15CMU0WAzZ2d-S7dG5_2eezqb2F1AKHay",
+          "mode": "list",
+          "cachedResultName": "Demo",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/15CMU0WAzZ2d-S7dG5_2eezqb2F1AKHay"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "eb1b9d14-e221-47f9-b123-5113b8faf897",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "24559d78-2bb1-800d-a19b-eb4505e7e275",
+          "mode": "list",
+          "cachedResultName": "File Uploaded - Google Drive",
+          "cachedResultUrl": "https://www.notion.so/24559d782bb1800da19beb4505e7e275"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Ｎame|title",
+              "title": "={{ $json.originalFilename }}"
+            },
+            {
+              "key": "File URL|url",
+              "urlValue": "={{ $json.webViewLink }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        0
+      ],
+      "id": "07b93de8-7f54-4669-9cef-e4711e3dc0f2",
+      "name": "Create a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "W7eqBVv9t7znxMuX",
+          "name": "Notion account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f91ec718-9227-445a-9d70-ce0c3e336160",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "wfte1HmzFM3aD82G",
+  "tags": []
+}

@@ -1,0 +1,2743 @@
+{
+  "name": "12_127 Day Trading Ai Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "42afd616-b8bd-4d95-acaa-82fe54caf646",
+      "name": "Telegram Trigger",
+      "webhookId": "2276613e-78a8-481d-9305-d93c080a5bb2",
+      "credentials": {
+        "telegramApi": {
+          "id": "kEpIsY6Gx1UEJXo9",
+          "name": "Telegram account(Nutritionist_Agent)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.twelvedata.com/time_series",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "={{ $json.message.text }}"
+            },
+            {
+              "name": "interval",
+              "value": "1min"
+            },
+            {
+              "name": "outputsize",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        256,
+        -208
+      ],
+      "id": "4833f244-42dc-4751-a547-61b69585ea04",
+      "name": "1 Mintue Interval",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "U6SH5UxXA2Xc9wZY",
+          "name": "Query Auth (twelvedata)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.twelvedata.com/time_series",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "={{ $json.message.text }}"
+            },
+            {
+              "name": "interval",
+              "value": "15min"
+            },
+            {
+              "name": "outputsize",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        256,
+        0
+      ],
+      "id": "83e20a9b-6fdd-419b-9a4e-8ca89caf8361",
+      "name": "15 Mintue Interval",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "U6SH5UxXA2Xc9wZY",
+          "name": "Query Auth (twelvedata)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.twelvedata.com/time_series",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "={{ $json.message.text }}"
+            },
+            {
+              "name": "interval",
+              "value": "30min"
+            },
+            {
+              "name": "outputsize",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        256,
+        224
+      ],
+      "id": "403edbc5-a7ca-4ccc-b404-8141fe0d8e15",
+      "name": "30 Mintue Interval",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "U6SH5UxXA2Xc9wZY",
+          "name": "Query Auth (twelvedata)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        656,
+        -16
+      ],
+      "id": "caabb281-8999-478a-9841-f044924512ca",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "url": "https://newsapi.org/v2/everything",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.message.text }}"
+            },
+            {
+              "name": "from",
+              "value": "={{ $today.minus({ days: 2 }).toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        256,
+        -496
+      ],
+      "id": "39a55eeb-88e0-40f4-8511-0f70b5a19475",
+      "name": "Get News",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "B9RggF77jR2Cpvbx",
+          "name": "Query Auth(NewsAPI)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "="
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {
+          "systemMessage": "=You are a highly intelligent and accurate sentiment analyzer specializing in the financial markets.\nAnalyze the sentiment of the provided text.\n- Evaluate immediate market reaction, news impact, and technical volatility.\n- Provide a score between -1 (very negative) and 1 (very positive).\n- Give a short rationale explaining the sentiment.\n\nYour output must be a **JSON object** with:\n- \"category\"\n- \"score\"\n- \"rationale\"\n\nOnly return the JSON. Example:\n{\n  \"shortTermSentiment\": {\n  \"category\": \"Positive\",\n  \"score\": 0.7,\n  \"rationale\": \"...\"\n  }\n}\n\nNow analyze the following text and return only the JSON:\n{{ JSON.stringify($json.articles) }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        464,
+        -496
+      ],
+      "id": "d33fc005-3d01-49eb-92e7-a6e3843ae1a1",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9624f550-c2a0-4fb2-84e3-f26ea76fc416",
+              "name": "output",
+              "value": "={{ $json.content.parts[0].text.parseJson() }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        816,
+        -496
+      ],
+      "id": "b3e7c4c4-bbc6-4dec-b6aa-b8eff853efdf",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "678194f0-1a22-416f-b05e-a9b24f3e48b4",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "jsCode": "const root = items[0].json;\n// extract datasets\nconst data1m = root.data[0]; // 1min\nconst data15m = root.data[1]; // 15min\nconst data30m = root.data[2]; // 30min\n\n// standardize format\nfunction normalize(values) {\nreturn values\n.map(v => ({\n    time: new Date(v.datetime),\n    open: parseFloat(v.open),\n    high: parseFloat(v.high),\n    low: parseFloat(v.low),\n    close: parseFloat(v.close),\n  }))\n  .sort((a, b) => a.time - b.time);\n}\n\nreturn [\n  {\n    json: {\n      ticker: data1m.meta.symbol,\n      candles1m: normalize(data1m.values),\n      candles15m: normalize(data15m.values),\n      candles30m: normalize(data30m.values),\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        0
+      ],
+      "id": "8f9fd30f-b550-4036-8baa-1a32176f9ff7",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1344,
+        -16
+      ],
+      "id": "a5391a7d-aa1b-48cd-b79d-6860dc693cef",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=** Purpose **\nYou are a professional day trader.\nBased on the candle data and sentiment analysis provided below, give one clear trading recommendation: Buy, Sell, or Hold.\n\n** Your decision must consider **\n- Price action from 1m, 15m, and 1h candles\n- Overall sentiment over the last 24h\n\n** Then return the following details **\n- Trade Action (Buy / Sell / Hold — based on analysis)\n- Entry Price\n- Stop-Loss\n- Target Price\n- Data for Review\n\nCandle Data:\n{{ JSON.stringify($json.data[1]) }}\nSentiment (Past 24h):\n{{ JSON.stringify($json.data[0]) }}\n\n** Each candle includes:\n- timeframe: “1m”, “15m”, or “1h”\n- candles: [openTime, open, high, low, close, volume, ...]\n\nSteps to Decide:\n- Group candles by timeframe\n- Use 1m & 15m candles with RSI, MACD, and trendlines for timing\n- Confirm trend using 1h data\n- Use sentiment to finalize the recommendation\n- Your Output Format (No explanation text!):\n\nYour Output Format (No explanation text!):\n- Trade Action: BUY | SELL | HOLD\n- Entry Price: <number>\n- Stop-Loss: <number>\n- Target Price: <number>",
+        "options": {
+          "systemMessage": "=** Response Format **\n- Technical Recommendation:\n<BUY | SELL | HOLD>\n\n- Entry Price:\n<number or N/A>\n\n- Stop-Loss:\n<number or N/A>\n\n- Target/Exit Price:\n<number or N/A>\n\n- Hold or Exit Decision:\n<Hold | Exit>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1744,
+        -16
+      ],
+      "id": "10e01d57-0fb1-40a3-8607-a1f0e90c659e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1744,
+        176
+      ],
+      "id": "26d928ef-e3d8-4a0c-9c2b-8a783552a271",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        -16
+      ],
+      "id": "cf5bf020-b14a-46ca-9074-ed3310c73f06",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2064,
+        -16
+      ],
+      "id": "585943eb-6853-4d7c-92bb-9d61a37ec395",
+      "name": "Send a text message",
+      "webhookId": "1ff3d7b6-2cfa-4a18-8d87-776e3ba94200",
+      "credentials": {
+        "telegramApi": {
+          "id": "kEpIsY6Gx1UEJXo9",
+          "name": "Telegram account(Nutritionist_Agent)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## News Processing",
+        "height": 288,
+        "width": 1328
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        -592
+      ],
+      "typeVersion": 1,
+      "id": "3c6be4a5-b963-4269-ba0f-a99fbe1605d3",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Price Data Collection(Candle Intervals)",
+        "height": 656,
+        "width": 1328,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "2c141611-2405-4eda-b9e3-d6fbdfb0bd88",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Outupts",
+        "height": 656,
+        "width": 1040,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1280,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "8a96988e-e732-4dd2-b9f3-d644076ab1a0",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 285259445,
+          "message": {
+            "message_id": 134,
+            "from": {
+              "id": 8286870021,
+              "is_bot": false,
+              "first_name": "Robert",
+              "language_code": "zh-hans"
+            },
+            "chat": {
+              "id": 8286870021,
+              "first_name": "Robert",
+              "type": "private"
+            },
+            "date": 1764647501,
+            "text": "AAPL"
+          }
+        }
+      }
+    ],
+    "Code in JavaScript": [
+      {
+        "json": {
+          "ticker": "AAPL",
+          "candles1m": [
+            {
+              "time": "2025-12-01T14:20:00.000Z",
+              "open": 281.20001,
+              "high": 281.21,
+              "low": 281.089996,
+              "close": 281.12
+            },
+            {
+              "time": "2025-12-01T14:21:00.000Z",
+              "open": 281.12,
+              "high": 281.1965,
+              "low": 281.04,
+              "close": 281.13501
+            },
+            {
+              "time": "2025-12-01T14:22:00.000Z",
+              "open": 281.14001,
+              "high": 281.14999,
+              "low": 281.07,
+              "close": 281.070007
+            },
+            {
+              "time": "2025-12-01T14:23:00.000Z",
+              "open": 281.070007,
+              "high": 281.1,
+              "low": 280.95999,
+              "close": 280.97
+            },
+            {
+              "time": "2025-12-01T14:24:00.000Z",
+              "open": 280.97,
+              "high": 281.070007,
+              "low": 280.91,
+              "close": 281.029999
+            },
+            {
+              "time": "2025-12-01T14:25:00.000Z",
+              "open": 281.029999,
+              "high": 281.059998,
+              "low": 280.98499,
+              "close": 281.01001
+            },
+            {
+              "time": "2025-12-01T14:26:00.000Z",
+              "open": 281,
+              "high": 281.040009,
+              "low": 280.98,
+              "close": 280.98499
+            },
+            {
+              "time": "2025-12-01T14:27:00.000Z",
+              "open": 280.98001,
+              "high": 281.078491,
+              "low": 280.97,
+              "close": 281.070007
+            },
+            {
+              "time": "2025-12-01T14:28:00.000Z",
+              "open": 281.079987,
+              "high": 281.10001,
+              "low": 280.97,
+              "close": 280.98001
+            },
+            {
+              "time": "2025-12-01T14:29:00.000Z",
+              "open": 280.97,
+              "high": 280.98999,
+              "low": 280.82999,
+              "close": 280.89001
+            },
+            {
+              "time": "2025-12-01T14:30:00.000Z",
+              "open": 280.88,
+              "high": 281.069,
+              "low": 280.88,
+              "close": 281.01001
+            },
+            {
+              "time": "2025-12-01T14:31:00.000Z",
+              "open": 281,
+              "high": 281.029999,
+              "low": 280.88,
+              "close": 281
+            },
+            {
+              "time": "2025-12-01T14:32:00.000Z",
+              "open": 281.0069885,
+              "high": 281.02,
+              "low": 280.87,
+              "close": 280.87
+            },
+            {
+              "time": "2025-12-01T14:33:00.000Z",
+              "open": 280.85999,
+              "high": 281.04,
+              "low": 280.70999,
+              "close": 280.98779
+            },
+            {
+              "time": "2025-12-01T14:34:00.000Z",
+              "open": 280.98999,
+              "high": 281.040009,
+              "low": 280.93219,
+              "close": 281.029999
+            },
+            {
+              "time": "2025-12-01T14:35:00.000Z",
+              "open": 281.029999,
+              "high": 281.10251,
+              "low": 280.92599,
+              "close": 280.94189
+            },
+            {
+              "time": "2025-12-01T14:36:00.000Z",
+              "open": 280.96579,
+              "high": 281.15649,
+              "low": 280.95001,
+              "close": 281.12
+            },
+            {
+              "time": "2025-12-01T14:37:00.000Z",
+              "open": 281.11349,
+              "high": 281.39,
+              "low": 281.10999,
+              "close": 281.38501
+            },
+            {
+              "time": "2025-12-01T14:38:00.000Z",
+              "open": 281.39999,
+              "high": 281.46,
+              "low": 281.29,
+              "close": 281.34
+            },
+            {
+              "time": "2025-12-01T14:39:00.000Z",
+              "open": 281.35999,
+              "high": 281.6597,
+              "low": 281.35501,
+              "close": 281.62
+            },
+            {
+              "time": "2025-12-01T14:40:00.000Z",
+              "open": 281.64001,
+              "high": 281.64001,
+              "low": 281.48999,
+              "close": 281.51001
+            },
+            {
+              "time": "2025-12-01T14:41:00.000Z",
+              "open": 281.50339,
+              "high": 281.5361,
+              "low": 281.33249,
+              "close": 281.42001
+            },
+            {
+              "time": "2025-12-01T14:42:00.000Z",
+              "open": 281.42001,
+              "high": 281.53,
+              "low": 281.39999,
+              "close": 281.47
+            },
+            {
+              "time": "2025-12-01T14:43:00.000Z",
+              "open": 281.48001,
+              "high": 281.56671,
+              "low": 281.465,
+              "close": 281.535
+            },
+            {
+              "time": "2025-12-01T14:44:00.000Z",
+              "open": 281.53,
+              "high": 281.57999,
+              "low": 281.47009,
+              "close": 281.53
+            },
+            {
+              "time": "2025-12-01T14:45:00.000Z",
+              "open": 281.5499,
+              "high": 281.63,
+              "low": 281.52011,
+              "close": 281.56
+            },
+            {
+              "time": "2025-12-01T14:46:00.000Z",
+              "open": 281.57999,
+              "high": 281.64001,
+              "low": 281.48499,
+              "close": 281.54999
+            },
+            {
+              "time": "2025-12-01T14:47:00.000Z",
+              "open": 281.569,
+              "high": 281.66,
+              "low": 281.52011,
+              "close": 281.6098
+            },
+            {
+              "time": "2025-12-01T14:48:00.000Z",
+              "open": 281.59,
+              "high": 281.60349,
+              "low": 281.51999,
+              "close": 281.53
+            },
+            {
+              "time": "2025-12-01T14:49:00.000Z",
+              "open": 281.53,
+              "high": 281.54999,
+              "low": 281.48,
+              "close": 281.50821
+            },
+            {
+              "time": "2025-12-01T14:50:00.000Z",
+              "open": 281.50421,
+              "high": 281.60999,
+              "low": 281.47,
+              "close": 281.60999
+            },
+            {
+              "time": "2025-12-01T14:51:00.000Z",
+              "open": 281.60001,
+              "high": 281.60999,
+              "low": 281.48999,
+              "close": 281.5
+            },
+            {
+              "time": "2025-12-01T14:52:00.000Z",
+              "open": 281.495,
+              "high": 281.59,
+              "low": 281.48001,
+              "close": 281.57999
+            },
+            {
+              "time": "2025-12-01T14:53:00.000Z",
+              "open": 281.57999,
+              "high": 281.63,
+              "low": 281.51999,
+              "close": 281.61499
+            },
+            {
+              "time": "2025-12-01T14:54:00.000Z",
+              "open": 281.64001,
+              "high": 281.69,
+              "low": 281.59,
+              "close": 281.60999
+            },
+            {
+              "time": "2025-12-01T14:55:00.000Z",
+              "open": 281.60999,
+              "high": 281.63501,
+              "low": 281.53,
+              "close": 281.53
+            },
+            {
+              "time": "2025-12-01T14:56:00.000Z",
+              "open": 281.54001,
+              "high": 281.62,
+              "low": 281.5,
+              "close": 281.53979
+            },
+            {
+              "time": "2025-12-01T14:57:00.000Z",
+              "open": 281.53,
+              "high": 281.59,
+              "low": 281.5,
+              "close": 281.56
+            },
+            {
+              "time": "2025-12-01T14:58:00.000Z",
+              "open": 281.54999,
+              "high": 281.72,
+              "low": 281.53,
+              "close": 281.70001
+            },
+            {
+              "time": "2025-12-01T14:59:00.000Z",
+              "open": 281.70401,
+              "high": 281.70401,
+              "low": 281.49,
+              "close": 281.51999
+            },
+            {
+              "time": "2025-12-01T15:00:00.000Z",
+              "open": 281.5,
+              "high": 281.70999,
+              "low": 281.45999,
+              "close": 281.6893
+            },
+            {
+              "time": "2025-12-01T15:01:00.000Z",
+              "open": 281.69,
+              "high": 281.69,
+              "low": 281.54,
+              "close": 281.60001
+            },
+            {
+              "time": "2025-12-01T15:02:00.000Z",
+              "open": 281.60001,
+              "high": 281.62,
+              "low": 281.53,
+              "close": 281.56
+            },
+            {
+              "time": "2025-12-01T15:03:00.000Z",
+              "open": 281.56,
+              "high": 281.65,
+              "low": 281.555,
+              "close": 281.64999
+            },
+            {
+              "time": "2025-12-01T15:04:00.000Z",
+              "open": 281.655,
+              "high": 281.69,
+              "low": 281.53,
+              "close": 281.54001
+            },
+            {
+              "time": "2025-12-01T15:05:00.000Z",
+              "open": 281.51999,
+              "high": 281.6958,
+              "low": 281.495,
+              "close": 281.53
+            },
+            {
+              "time": "2025-12-01T15:06:00.000Z",
+              "open": 281.54001,
+              "high": 281.59,
+              "low": 281.51999,
+              "close": 281.54001
+            },
+            {
+              "time": "2025-12-01T15:07:00.000Z",
+              "open": 281.55499,
+              "high": 281.63,
+              "low": 281.51999,
+              "close": 281.60001
+            },
+            {
+              "time": "2025-12-01T15:08:00.000Z",
+              "open": 281.625,
+              "high": 281.78,
+              "low": 281.59,
+              "close": 281.75
+            },
+            {
+              "time": "2025-12-01T15:09:00.000Z",
+              "open": 281.76001,
+              "high": 281.87,
+              "low": 281.75,
+              "close": 281.79001
+            },
+            {
+              "time": "2025-12-01T15:10:00.000Z",
+              "open": 281.79999,
+              "high": 281.88699,
+              "low": 281.77499,
+              "close": 281.84
+            },
+            {
+              "time": "2025-12-01T15:11:00.000Z",
+              "open": 281.83499,
+              "high": 281.86,
+              "low": 281.75,
+              "close": 281.78
+            },
+            {
+              "time": "2025-12-01T15:12:00.000Z",
+              "open": 281.77011,
+              "high": 281.85001,
+              "low": 281.755,
+              "close": 281.85001
+            },
+            {
+              "time": "2025-12-01T15:13:00.000Z",
+              "open": 281.82999,
+              "high": 281.82999,
+              "low": 281.76001,
+              "close": 281.81
+            },
+            {
+              "time": "2025-12-01T15:14:00.000Z",
+              "open": 281.79999,
+              "high": 281.93,
+              "low": 281.79999,
+              "close": 281.9241
+            },
+            {
+              "time": "2025-12-01T15:15:00.000Z",
+              "open": 281.92001,
+              "high": 281.94,
+              "low": 281.76999,
+              "close": 281.785
+            },
+            {
+              "time": "2025-12-01T15:16:00.000Z",
+              "open": 281.79999,
+              "high": 281.87,
+              "low": 281.78,
+              "close": 281.785
+            },
+            {
+              "time": "2025-12-01T15:17:00.000Z",
+              "open": 281.76999,
+              "high": 281.78,
+              "low": 281.59381,
+              "close": 281.69
+            },
+            {
+              "time": "2025-12-01T15:18:00.000Z",
+              "open": 281.69,
+              "high": 281.73001,
+              "low": 281.57501,
+              "close": 281.6301
+            },
+            {
+              "time": "2025-12-01T15:19:00.000Z",
+              "open": 281.62,
+              "high": 281.78,
+              "low": 281.56,
+              "close": 281.78
+            },
+            {
+              "time": "2025-12-01T15:20:00.000Z",
+              "open": 281.76999,
+              "high": 281.83,
+              "low": 281.76001,
+              "close": 281.8158
+            },
+            {
+              "time": "2025-12-01T15:21:00.000Z",
+              "open": 281.82999,
+              "high": 281.83,
+              "low": 281.735,
+              "close": 281.77499
+            },
+            {
+              "time": "2025-12-01T15:22:00.000Z",
+              "open": 281.78,
+              "high": 281.79001,
+              "low": 281.70001,
+              "close": 281.73001
+            },
+            {
+              "time": "2025-12-01T15:23:00.000Z",
+              "open": 281.70999,
+              "high": 281.79999,
+              "low": 281.70499,
+              "close": 281.78989
+            },
+            {
+              "time": "2025-12-01T15:24:00.000Z",
+              "open": 281.78101,
+              "high": 281.85999,
+              "low": 281.76999,
+              "close": 281.83981
+            },
+            {
+              "time": "2025-12-01T15:25:00.000Z",
+              "open": 281.82999,
+              "high": 281.85019,
+              "low": 281.79999,
+              "close": 281.79999
+            },
+            {
+              "time": "2025-12-01T15:26:00.000Z",
+              "open": 281.80499,
+              "high": 281.92999,
+              "low": 281.785,
+              "close": 281.82339
+            },
+            {
+              "time": "2025-12-01T15:27:00.000Z",
+              "open": 281.815,
+              "high": 281.85999,
+              "low": 281.81,
+              "close": 281.845
+            },
+            {
+              "time": "2025-12-01T15:28:00.000Z",
+              "open": 281.845,
+              "high": 281.88809,
+              "low": 281.82,
+              "close": 281.88
+            },
+            {
+              "time": "2025-12-01T15:29:00.000Z",
+              "open": 281.87,
+              "high": 281.93,
+              "low": 281.84009,
+              "close": 281.91
+            },
+            {
+              "time": "2025-12-01T15:30:00.000Z",
+              "open": 281.92001,
+              "high": 281.97,
+              "low": 281.82001,
+              "close": 281.89001
+            },
+            {
+              "time": "2025-12-01T15:31:00.000Z",
+              "open": 281.88501,
+              "high": 281.89499,
+              "low": 281.795,
+              "close": 281.79999
+            },
+            {
+              "time": "2025-12-01T15:32:00.000Z",
+              "open": 281.79999,
+              "high": 281.88,
+              "low": 281.73999,
+              "close": 281.83499
+            },
+            {
+              "time": "2025-12-01T15:33:00.000Z",
+              "open": 281.82999,
+              "high": 281.87,
+              "low": 281.76999,
+              "close": 281.81
+            },
+            {
+              "time": "2025-12-01T15:34:00.000Z",
+              "open": 281.81,
+              "high": 281.91031,
+              "low": 281.80499,
+              "close": 281.91
+            },
+            {
+              "time": "2025-12-01T15:35:00.000Z",
+              "open": 281.92001,
+              "high": 281.94,
+              "low": 281.73001,
+              "close": 281.85001
+            },
+            {
+              "time": "2025-12-01T15:36:00.000Z",
+              "open": 281.85001,
+              "high": 281.85999,
+              "low": 281.77,
+              "close": 281.80499
+            },
+            {
+              "time": "2025-12-01T15:37:00.000Z",
+              "open": 281.80499,
+              "high": 281.83499,
+              "low": 281.745,
+              "close": 281.78
+            },
+            {
+              "time": "2025-12-01T15:38:00.000Z",
+              "open": 281.78,
+              "high": 281.81,
+              "low": 281.76,
+              "close": 281.76999
+            },
+            {
+              "time": "2025-12-01T15:39:00.000Z",
+              "open": 281.76501,
+              "high": 281.86,
+              "low": 281.76001,
+              "close": 281.85999
+            },
+            {
+              "time": "2025-12-01T15:40:00.000Z",
+              "open": 281.87,
+              "high": 281.935,
+              "low": 281.82001,
+              "close": 281.92499
+            },
+            {
+              "time": "2025-12-01T15:41:00.000Z",
+              "open": 281.92499,
+              "high": 282.054993,
+              "low": 281.92499,
+              "close": 282.019989
+            },
+            {
+              "time": "2025-12-01T15:42:00.000Z",
+              "open": 282.015015,
+              "high": 282.16,
+              "low": 281.9924,
+              "close": 282.13
+            },
+            {
+              "time": "2025-12-01T15:43:00.000Z",
+              "open": 282.14001,
+              "high": 282.33,
+              "low": 282.13,
+              "close": 282.32001
+            },
+            {
+              "time": "2025-12-01T15:44:00.000Z",
+              "open": 282.32999,
+              "high": 282.46,
+              "low": 282.31,
+              "close": 282.45001
+            },
+            {
+              "time": "2025-12-01T15:45:00.000Z",
+              "open": 282.45001,
+              "high": 282.54999,
+              "low": 282.32999,
+              "close": 282.34
+            },
+            {
+              "time": "2025-12-01T15:46:00.000Z",
+              "open": 282.35501,
+              "high": 282.44,
+              "low": 282.24,
+              "close": 282.29001
+            },
+            {
+              "time": "2025-12-01T15:47:00.000Z",
+              "open": 282.26999,
+              "high": 282.38,
+              "low": 282.23999,
+              "close": 282.38
+            },
+            {
+              "time": "2025-12-01T15:48:00.000Z",
+              "open": 282.38,
+              "high": 282.45999,
+              "low": 282.37,
+              "close": 282.39999
+            },
+            {
+              "time": "2025-12-01T15:49:00.000Z",
+              "open": 282.42001,
+              "high": 282.44,
+              "low": 282.26,
+              "close": 282.2998
+            },
+            {
+              "time": "2025-12-01T15:50:00.000Z",
+              "open": 282.315,
+              "high": 282.5,
+              "low": 282.31,
+              "close": 282.35001
+            },
+            {
+              "time": "2025-12-01T15:51:00.000Z",
+              "open": 282.34,
+              "high": 282.37,
+              "low": 282.26999,
+              "close": 282.32999
+            },
+            {
+              "time": "2025-12-01T15:52:00.000Z",
+              "open": 282.34,
+              "high": 282.48999,
+              "low": 282.20001,
+              "close": 282.45999
+            },
+            {
+              "time": "2025-12-01T15:53:00.000Z",
+              "open": 282.47,
+              "high": 282.62,
+              "low": 282.3201,
+              "close": 282.37
+            },
+            {
+              "time": "2025-12-01T15:54:00.000Z",
+              "open": 282.38,
+              "high": 282.82999,
+              "low": 282.29999,
+              "close": 282.51999
+            },
+            {
+              "time": "2025-12-01T15:55:00.000Z",
+              "open": 282.54001,
+              "high": 283.3299,
+              "low": 282.51999,
+              "close": 283.32001
+            },
+            {
+              "time": "2025-12-01T15:56:00.000Z",
+              "open": 283.32999,
+              "high": 283.42,
+              "low": 283.22369,
+              "close": 283.26501
+            },
+            {
+              "time": "2025-12-01T15:57:00.000Z",
+              "open": 283.26999,
+              "high": 283.34,
+              "low": 282.84009,
+              "close": 282.85501
+            },
+            {
+              "time": "2025-12-01T15:58:00.000Z",
+              "open": 282.85999,
+              "high": 283.14001,
+              "low": 282.815,
+              "close": 283.079987
+            },
+            {
+              "time": "2025-12-01T15:59:00.000Z",
+              "open": 283.084991,
+              "high": 283.34,
+              "low": 282.85001,
+              "close": 283.32001
+            }
+          ],
+          "candles15m": [
+            {
+              "time": "2025-11-24T14:00:00.000Z",
+              "open": 276.019989,
+              "high": 276.34,
+              "low": 275.89999,
+              "close": 276.17001
+            },
+            {
+              "time": "2025-11-24T14:15:00.000Z",
+              "open": 276.19,
+              "high": 276.45001,
+              "low": 276.070007,
+              "close": 276.21951
+            },
+            {
+              "time": "2025-11-24T14:30:00.000Z",
+              "open": 276.23001,
+              "high": 276.27,
+              "low": 275.355,
+              "close": 275.98599
+            },
+            {
+              "time": "2025-11-24T14:45:00.000Z",
+              "open": 275.98001,
+              "high": 276.12,
+              "low": 275.70999,
+              "close": 276.089996
+            },
+            {
+              "time": "2025-11-24T15:00:00.000Z",
+              "open": 276.10001,
+              "high": 276.5,
+              "low": 275.94,
+              "close": 276.29001
+            },
+            {
+              "time": "2025-11-24T15:15:00.000Z",
+              "open": 276.29001,
+              "high": 276.655,
+              "low": 276.23999,
+              "close": 276.47501
+            },
+            {
+              "time": "2025-11-24T15:30:00.000Z",
+              "open": 276.47,
+              "high": 276.98001,
+              "low": 276.44,
+              "close": 276.79999
+            },
+            {
+              "time": "2025-11-24T15:45:00.000Z",
+              "open": 276.79001,
+              "high": 276.98,
+              "low": 275.10999,
+              "close": 275.98001
+            },
+            {
+              "time": "2025-11-25T09:30:00.000Z",
+              "open": 275.29999,
+              "high": 280.38,
+              "low": 275.26999,
+              "close": 279.94989
+            },
+            {
+              "time": "2025-11-25T09:45:00.000Z",
+              "open": 279.92001,
+              "high": 279.92001,
+              "low": 277.91,
+              "close": 279.38
+            },
+            {
+              "time": "2025-11-25T10:00:00.000Z",
+              "open": 279.39999,
+              "high": 279.42001,
+              "low": 277.66,
+              "close": 278.86499
+            },
+            {
+              "time": "2025-11-25T10:15:00.000Z",
+              "open": 278.85001,
+              "high": 279.26,
+              "low": 278.19,
+              "close": 278.905
+            },
+            {
+              "time": "2025-11-25T10:30:00.000Z",
+              "open": 278.89001,
+              "high": 279.63,
+              "low": 278.75,
+              "close": 279.56049
+            },
+            {
+              "time": "2025-11-25T10:45:00.000Z",
+              "open": 279.54999,
+              "high": 279.60999,
+              "low": 278.51999,
+              "close": 278.83899
+            },
+            {
+              "time": "2025-11-25T11:00:00.000Z",
+              "open": 278.83499,
+              "high": 279.049988,
+              "low": 278.33,
+              "close": 278.35001
+            },
+            {
+              "time": "2025-11-25T11:15:00.000Z",
+              "open": 278.35001,
+              "high": 278.70001,
+              "low": 277.77,
+              "close": 277.82999
+            },
+            {
+              "time": "2025-11-25T11:30:00.000Z",
+              "open": 277.82001,
+              "high": 278.029999,
+              "low": 277.6,
+              "close": 277.8699
+            },
+            {
+              "time": "2025-11-25T11:45:00.000Z",
+              "open": 277.88501,
+              "high": 278.74,
+              "low": 277.5,
+              "close": 278.66
+            },
+            {
+              "time": "2025-11-25T12:00:00.000Z",
+              "open": 278.64999,
+              "high": 279.01001,
+              "low": 278.32,
+              "close": 278.92999
+            },
+            {
+              "time": "2025-11-25T12:15:00.000Z",
+              "open": 278.92999,
+              "high": 279.31,
+              "low": 278.78,
+              "close": 279.070099
+            },
+            {
+              "time": "2025-11-25T12:30:00.000Z",
+              "open": 279.089996,
+              "high": 279.37,
+              "low": 278.91501,
+              "close": 279.060089
+            },
+            {
+              "time": "2025-11-25T12:45:00.000Z",
+              "open": 279.059998,
+              "high": 279.20001,
+              "low": 278.4,
+              "close": 278.53
+            },
+            {
+              "time": "2025-11-25T13:00:00.000Z",
+              "open": 278.53,
+              "high": 278.75,
+              "low": 278.23,
+              "close": 278.64499
+            },
+            {
+              "time": "2025-11-25T13:15:00.000Z",
+              "open": 278.64499,
+              "high": 278.81,
+              "low": 278.42999,
+              "close": 278.76001
+            },
+            {
+              "time": "2025-11-25T13:30:00.000Z",
+              "open": 278.76501,
+              "high": 278.78,
+              "low": 278.51,
+              "close": 278.6391
+            },
+            {
+              "time": "2025-11-25T13:45:00.000Z",
+              "open": 278.64511,
+              "high": 278.70001,
+              "low": 278.26999,
+              "close": 278.29999
+            },
+            {
+              "time": "2025-11-25T14:00:00.000Z",
+              "open": 278.28,
+              "high": 278.37,
+              "low": 277.88,
+              "close": 278.34
+            },
+            {
+              "time": "2025-11-25T14:15:00.000Z",
+              "open": 278.34,
+              "high": 278.35001,
+              "low": 277.79001,
+              "close": 278.035004
+            },
+            {
+              "time": "2025-11-25T14:30:00.000Z",
+              "open": 278.040009,
+              "high": 278.059998,
+              "low": 277.69,
+              "close": 277.98499
+            },
+            {
+              "time": "2025-11-25T14:45:00.000Z",
+              "open": 277.98001,
+              "high": 278.14499,
+              "low": 277.51,
+              "close": 277.51001
+            },
+            {
+              "time": "2025-11-25T15:00:00.000Z",
+              "open": 277.51999,
+              "high": 278.06,
+              "low": 277.4975,
+              "close": 277.745
+            },
+            {
+              "time": "2025-11-25T15:15:00.000Z",
+              "open": 277.76001,
+              "high": 277.89499,
+              "low": 277.5,
+              "close": 277.565
+            },
+            {
+              "time": "2025-11-25T15:30:00.000Z",
+              "open": 277.56,
+              "high": 277.8699,
+              "low": 277.29999,
+              "close": 277.35001
+            },
+            {
+              "time": "2025-11-25T15:45:00.000Z",
+              "open": 277.37,
+              "high": 278,
+              "low": 276.85999,
+              "close": 276.95001
+            },
+            {
+              "time": "2025-11-26T09:30:00.000Z",
+              "open": 276.95999,
+              "high": 279.047485,
+              "low": 276.95999,
+              "close": 277.28
+            },
+            {
+              "time": "2025-11-26T09:45:00.000Z",
+              "open": 277.285,
+              "high": 278.36621,
+              "low": 276.85001,
+              "close": 277.10239
+            },
+            {
+              "time": "2025-11-26T10:00:00.000Z",
+              "open": 277.01001,
+              "high": 277.67999,
+              "low": 276.63,
+              "close": 277.42499
+            },
+            {
+              "time": "2025-11-26T10:15:00.000Z",
+              "open": 277.39999,
+              "high": 277.9299,
+              "low": 276.96219,
+              "close": 277.81
+            },
+            {
+              "time": "2025-11-26T10:30:00.000Z",
+              "open": 277.79001,
+              "high": 277.87,
+              "low": 277.08,
+              "close": 277.20999
+            },
+            {
+              "time": "2025-11-26T10:45:00.000Z",
+              "open": 277.22021,
+              "high": 278.23999,
+              "low": 276.81,
+              "close": 278.079987
+            },
+            {
+              "time": "2025-11-26T11:00:00.000Z",
+              "open": 278.11011,
+              "high": 278.64999,
+              "low": 277.86609,
+              "close": 278.59
+            },
+            {
+              "time": "2025-11-26T11:15:00.000Z",
+              "open": 278.62,
+              "high": 279.14001,
+              "low": 278.47781,
+              "close": 279.010101
+            },
+            {
+              "time": "2025-11-26T11:30:00.000Z",
+              "open": 279.029999,
+              "high": 279.5,
+              "low": 278.87,
+              "close": 279.43011
+            },
+            {
+              "time": "2025-11-26T11:45:00.000Z",
+              "open": 279.44,
+              "high": 279.53,
+              "low": 279.26999,
+              "close": 279.29999
+            },
+            {
+              "time": "2025-11-26T12:00:00.000Z",
+              "open": 279.32001,
+              "high": 279.4299,
+              "low": 278.89,
+              "close": 279.14001
+            },
+            {
+              "time": "2025-11-26T12:15:00.000Z",
+              "open": 279.16,
+              "high": 279.25,
+              "low": 278.89,
+              "close": 279.07901
+            },
+            {
+              "time": "2025-11-26T12:30:00.000Z",
+              "open": 279.070007,
+              "high": 279.21,
+              "low": 278.57999,
+              "close": 279.10919
+            },
+            {
+              "time": "2025-11-26T12:45:00.000Z",
+              "open": 279.10999,
+              "high": 279.29001,
+              "low": 278.76999,
+              "close": 278.88
+            },
+            {
+              "time": "2025-11-26T13:00:00.000Z",
+              "open": 278.87,
+              "high": 279.075012,
+              "low": 278.095001,
+              "close": 278.54999
+            },
+            {
+              "time": "2025-11-26T13:15:00.000Z",
+              "open": 278.57999,
+              "high": 278.79999,
+              "low": 278.19,
+              "close": 278.54999
+            },
+            {
+              "time": "2025-11-26T13:30:00.000Z",
+              "open": 278.56,
+              "high": 278.58179,
+              "low": 278.035004,
+              "close": 278.070007
+            },
+            {
+              "time": "2025-11-26T13:45:00.000Z",
+              "open": 278.059998,
+              "high": 278.35001,
+              "low": 277.98,
+              "close": 278.12
+            },
+            {
+              "time": "2025-11-26T14:00:00.000Z",
+              "open": 278.10999,
+              "high": 278.44,
+              "low": 277.92499,
+              "close": 278.27499
+            },
+            {
+              "time": "2025-11-26T14:15:00.000Z",
+              "open": 278.26001,
+              "high": 278.41,
+              "low": 278.22,
+              "close": 278.26001
+            },
+            {
+              "time": "2025-11-26T14:30:00.000Z",
+              "open": 278.2601,
+              "high": 278.45999,
+              "low": 278.089996,
+              "close": 278.16
+            },
+            {
+              "time": "2025-11-26T14:45:00.000Z",
+              "open": 278.17001,
+              "high": 278.44,
+              "low": 278.14001,
+              "close": 278.4101
+            },
+            {
+              "time": "2025-11-26T15:00:00.000Z",
+              "open": 278.43661,
+              "high": 278.94,
+              "low": 278.42999,
+              "close": 278.70999
+            },
+            {
+              "time": "2025-11-26T15:15:00.000Z",
+              "open": 278.72501,
+              "high": 278.8,
+              "low": 278.01001,
+              "close": 278.079987
+            },
+            {
+              "time": "2025-11-26T15:30:00.000Z",
+              "open": 278.070007,
+              "high": 278.29999,
+              "low": 277.79001,
+              "close": 278.17999
+            },
+            {
+              "time": "2025-11-26T15:45:00.000Z",
+              "open": 278.17999,
+              "high": 278.27,
+              "low": 277.14999,
+              "close": 277.47
+            },
+            {
+              "time": "2025-11-28T09:30:00.000Z",
+              "open": 277.26001,
+              "high": 278.2392,
+              "low": 276.10999,
+              "close": 276.4201
+            },
+            {
+              "time": "2025-11-28T09:45:00.000Z",
+              "open": 276.45001,
+              "high": 277.079987,
+              "low": 276.019989,
+              "close": 276.27011
+            },
+            {
+              "time": "2025-11-28T10:00:00.000Z",
+              "open": 276.32001,
+              "high": 276.92999,
+              "low": 276.22,
+              "close": 276.67001
+            },
+            {
+              "time": "2025-11-28T10:15:00.000Z",
+              "open": 276.69,
+              "high": 276.89999,
+              "low": 276.13,
+              "close": 276.26001
+            },
+            {
+              "time": "2025-11-28T10:30:00.000Z",
+              "open": 276.29001,
+              "high": 276.64,
+              "low": 276.20001,
+              "close": 276.4874
+            },
+            {
+              "time": "2025-11-28T10:45:00.000Z",
+              "open": 276.51001,
+              "high": 276.88,
+              "low": 276.32999,
+              "close": 276.45999
+            },
+            {
+              "time": "2025-11-28T11:00:00.000Z",
+              "open": 276.465,
+              "high": 276.91989,
+              "low": 276.23,
+              "close": 276.68549
+            },
+            {
+              "time": "2025-11-28T11:15:00.000Z",
+              "open": 276.69,
+              "high": 276.715,
+              "low": 275.98999,
+              "close": 276.25
+            },
+            {
+              "time": "2025-11-28T11:30:00.000Z",
+              "open": 276.245,
+              "high": 276.56,
+              "low": 275.98651,
+              "close": 276.48001
+            },
+            {
+              "time": "2025-11-28T11:45:00.000Z",
+              "open": 276.45139,
+              "high": 276.8,
+              "low": 276.34,
+              "close": 276.67001
+            },
+            {
+              "time": "2025-11-28T12:00:00.000Z",
+              "open": 276.66501,
+              "high": 276.76999,
+              "low": 276.53,
+              "close": 276.565
+            },
+            {
+              "time": "2025-11-28T12:15:00.000Z",
+              "open": 276.56741,
+              "high": 277.17,
+              "low": 276.42999,
+              "close": 277.049988
+            },
+            {
+              "time": "2025-11-28T12:30:00.000Z",
+              "open": 277.059998,
+              "high": 277.29001,
+              "low": 276.90079,
+              "close": 277.01001
+            },
+            {
+              "time": "2025-11-28T12:45:00.000Z",
+              "open": 277,
+              "high": 279,
+              "low": 277,
+              "close": 278.85999
+            },
+            {
+              "time": "2025-12-01T09:30:00.000Z",
+              "open": 278.14999,
+              "high": 278.76999,
+              "low": 276.45001,
+              "close": 276.4801
+            },
+            {
+              "time": "2025-12-01T09:45:00.000Z",
+              "open": 276.45999,
+              "high": 277.64001,
+              "low": 276.14,
+              "close": 277.58499
+            },
+            {
+              "time": "2025-12-01T10:00:00.000Z",
+              "open": 277.57001,
+              "high": 277.72,
+              "low": 276.88,
+              "close": 277.71011
+            },
+            {
+              "time": "2025-12-01T10:15:00.000Z",
+              "open": 277.70999,
+              "high": 278.16,
+              "low": 277.57001,
+              "close": 278.14209
+            },
+            {
+              "time": "2025-12-01T10:30:00.000Z",
+              "open": 278.10001,
+              "high": 278.22,
+              "low": 277.3,
+              "close": 277.39999
+            },
+            {
+              "time": "2025-12-01T10:45:00.000Z",
+              "open": 277.45001,
+              "high": 278.305,
+              "low": 277.44,
+              "close": 278.059998
+            },
+            {
+              "time": "2025-12-01T11:00:00.000Z",
+              "open": 278.059998,
+              "high": 278.4801,
+              "low": 277.82,
+              "close": 277.91101
+            },
+            {
+              "time": "2025-12-01T11:15:00.000Z",
+              "open": 277.88,
+              "high": 278.070496,
+              "low": 277.66,
+              "close": 277.92001
+            },
+            {
+              "time": "2025-12-01T11:30:00.000Z",
+              "open": 277.89999,
+              "high": 278.75,
+              "low": 277.89001,
+              "close": 278.42099
+            },
+            {
+              "time": "2025-12-01T11:45:00.000Z",
+              "open": 278.35001,
+              "high": 279.28989,
+              "low": 278.34,
+              "close": 278.82501
+            },
+            {
+              "time": "2025-12-01T12:00:00.000Z",
+              "open": 278.79999,
+              "high": 279.43781,
+              "low": 278.75,
+              "close": 279.23001
+            },
+            {
+              "time": "2025-12-01T12:15:00.000Z",
+              "open": 279.23001,
+              "high": 279.89001,
+              "low": 278.94,
+              "close": 279.77051
+            },
+            {
+              "time": "2025-12-01T12:30:00.000Z",
+              "open": 279.77499,
+              "high": 279.85989,
+              "low": 279.4801,
+              "close": 279.82001
+            },
+            {
+              "time": "2025-12-01T12:45:00.000Z",
+              "open": 279.81,
+              "high": 279.94,
+              "low": 279.45999,
+              "close": 279.51001
+            },
+            {
+              "time": "2025-12-01T13:00:00.000Z",
+              "open": 279.48999,
+              "high": 280.29001,
+              "low": 279.48999,
+              "close": 280.039307
+            },
+            {
+              "time": "2025-12-01T13:15:00.000Z",
+              "open": 280.03949,
+              "high": 280.64001,
+              "low": 279.965,
+              "close": 280.5882
+            },
+            {
+              "time": "2025-12-01T13:30:00.000Z",
+              "open": 280.59009,
+              "high": 280.92001,
+              "low": 280.45,
+              "close": 280.82999
+            },
+            {
+              "time": "2025-12-01T13:45:00.000Z",
+              "open": 280.83499,
+              "high": 281.040009,
+              "low": 280.64999,
+              "close": 280.9194
+            },
+            {
+              "time": "2025-12-01T14:00:00.000Z",
+              "open": 280.92001,
+              "high": 281.079895,
+              "low": 280.73001,
+              "close": 281.015015
+            },
+            {
+              "time": "2025-12-01T14:15:00.000Z",
+              "open": 281.01001,
+              "high": 281.22,
+              "low": 280.82999,
+              "close": 280.89001
+            },
+            {
+              "time": "2025-12-01T14:30:00.000Z",
+              "open": 280.88,
+              "high": 281.6597,
+              "low": 280.70999,
+              "close": 281.53
+            },
+            {
+              "time": "2025-12-01T14:45:00.000Z",
+              "open": 281.5499,
+              "high": 281.72,
+              "low": 281.47,
+              "close": 281.51999
+            },
+            {
+              "time": "2025-12-01T15:00:00.000Z",
+              "open": 281.5,
+              "high": 281.93,
+              "low": 281.45999,
+              "close": 281.9241
+            },
+            {
+              "time": "2025-12-01T15:15:00.000Z",
+              "open": 281.92001,
+              "high": 281.94,
+              "low": 281.56,
+              "close": 281.91
+            },
+            {
+              "time": "2025-12-01T15:30:00.000Z",
+              "open": 281.92001,
+              "high": 282.46,
+              "low": 281.73001,
+              "close": 282.45001
+            },
+            {
+              "time": "2025-12-01T15:45:00.000Z",
+              "open": 282.45001,
+              "high": 283.42,
+              "low": 282.20001,
+              "close": 283.32001
+            }
+          ],
+          "candles30m": [
+            {
+              "time": "2025-11-18T15:00:00.000Z",
+              "open": 268.79001,
+              "high": 268.92499,
+              "low": 267.98001,
+              "close": 268.28021
+            },
+            {
+              "time": "2025-11-18T15:30:00.000Z",
+              "open": 268.29999,
+              "high": 268.42999,
+              "low": 267.32999,
+              "close": 267.51001
+            },
+            {
+              "time": "2025-11-19T09:30:00.000Z",
+              "open": 265.52499,
+              "high": 270.91,
+              "low": 265.5,
+              "close": 270.88501
+            },
+            {
+              "time": "2025-11-19T10:00:00.000Z",
+              "open": 270.92001,
+              "high": 272.20999,
+              "low": 270.44,
+              "close": 271.85001
+            },
+            {
+              "time": "2025-11-19T10:30:00.000Z",
+              "open": 271.8501,
+              "high": 272.01001,
+              "low": 270.058502,
+              "close": 270.26999
+            },
+            {
+              "time": "2025-11-19T11:00:00.000Z",
+              "open": 270.23001,
+              "high": 270.57001,
+              "low": 269.3201,
+              "close": 269.73001
+            },
+            {
+              "time": "2025-11-19T11:30:00.000Z",
+              "open": 269.75,
+              "high": 270.59,
+              "low": 269.53,
+              "close": 270.56
+            },
+            {
+              "time": "2025-11-19T12:00:00.000Z",
+              "open": 270.5618,
+              "high": 270.655,
+              "low": 269.72,
+              "close": 270.39999
+            },
+            {
+              "time": "2025-11-19T12:30:00.000Z",
+              "open": 270.45999,
+              "high": 271,
+              "low": 269.62,
+              "close": 270.845
+            },
+            {
+              "time": "2025-11-19T13:00:00.000Z",
+              "open": 270.845,
+              "high": 271.31,
+              "low": 270.01001,
+              "close": 270.029999
+            },
+            {
+              "time": "2025-11-19T13:30:00.000Z",
+              "open": 270.01001,
+              "high": 271.01001,
+              "low": 269.95001,
+              "close": 270.79999
+            },
+            {
+              "time": "2025-11-19T14:00:00.000Z",
+              "open": 270.88,
+              "high": 270.94,
+              "low": 269.63,
+              "close": 269.67001
+            },
+            {
+              "time": "2025-11-19T14:30:00.000Z",
+              "open": 269.67001,
+              "high": 270.10999,
+              "low": 269.17001,
+              "close": 269.76999
+            },
+            {
+              "time": "2025-11-19T15:00:00.000Z",
+              "open": 269.70001,
+              "high": 270.73499,
+              "low": 269.66,
+              "close": 270.035004
+            },
+            {
+              "time": "2025-11-19T15:30:00.000Z",
+              "open": 270,
+              "high": 270.32999,
+              "low": 268.14001,
+              "close": 268.54999
+            },
+            {
+              "time": "2025-11-20T09:30:00.000Z",
+              "open": 270.81,
+              "high": 275.42999,
+              "low": 270.81,
+              "close": 274.94
+            },
+            {
+              "time": "2025-11-20T10:00:00.000Z",
+              "open": 274.95499,
+              "high": 275.10001,
+              "low": 273.095001,
+              "close": 273.905
+            },
+            {
+              "time": "2025-11-20T10:30:00.000Z",
+              "open": 273.91,
+              "high": 274.73001,
+              "low": 273.19,
+              "close": 273.54001
+            },
+            {
+              "time": "2025-11-20T11:00:00.000Z",
+              "open": 273.60001,
+              "high": 273.60001,
+              "low": 271.62,
+              "close": 271.78
+            },
+            {
+              "time": "2025-11-20T11:30:00.000Z",
+              "open": 271.78,
+              "high": 271.78,
+              "low": 269,
+              "close": 269.349
+            },
+            {
+              "time": "2025-11-20T12:00:00.000Z",
+              "open": 269.32001,
+              "high": 270,
+              "low": 268.049988,
+              "close": 268.94
+            },
+            {
+              "time": "2025-11-20T12:30:00.000Z",
+              "open": 268.87,
+              "high": 269.25,
+              "low": 267.020111,
+              "close": 267.51999
+            },
+            {
+              "time": "2025-11-20T13:00:00.000Z",
+              "open": 267.51001,
+              "high": 269.20999,
+              "low": 267.31,
+              "close": 268.81
+            },
+            {
+              "time": "2025-11-20T13:30:00.000Z",
+              "open": 268.79001,
+              "high": 268.92999,
+              "low": 266.51999,
+              "close": 266.94
+            },
+            {
+              "time": "2025-11-20T14:00:00.000Z",
+              "open": 266.98001,
+              "high": 268.070007,
+              "low": 266.35999,
+              "close": 267.79501
+            },
+            {
+              "time": "2025-11-20T14:30:00.000Z",
+              "open": 267.78,
+              "high": 267.91,
+              "low": 267.019989,
+              "close": 267.80499
+            },
+            {
+              "time": "2025-11-20T15:00:00.000Z",
+              "open": 267.81,
+              "high": 267.88,
+              "low": 267,
+              "close": 267.32001
+            },
+            {
+              "time": "2025-11-20T15:30:00.000Z",
+              "open": 267.32001,
+              "high": 267.57999,
+              "low": 265.92001,
+              "close": 266.38
+            },
+            {
+              "time": "2025-11-21T09:30:00.000Z",
+              "open": 265.88,
+              "high": 269.61609,
+              "low": 265.82001,
+              "close": 268.29001
+            },
+            {
+              "time": "2025-11-21T10:00:00.000Z",
+              "open": 268.32999,
+              "high": 270.45001,
+              "low": 267.81021,
+              "close": 269.85001
+            },
+            {
+              "time": "2025-11-21T10:30:00.000Z",
+              "open": 269.79001,
+              "high": 271.47,
+              "low": 269.22,
+              "close": 270.88
+            },
+            {
+              "time": "2025-11-21T11:00:00.000Z",
+              "open": 270.85999,
+              "high": 271.14001,
+              "low": 269.67001,
+              "close": 270.89999
+            },
+            {
+              "time": "2025-11-21T11:30:00.000Z",
+              "open": 270.89001,
+              "high": 271.079987,
+              "low": 269.81,
+              "close": 270.84
+            },
+            {
+              "time": "2025-11-21T12:00:00.000Z",
+              "open": 270.89999,
+              "high": 271.12,
+              "low": 270.39951,
+              "close": 270.54999
+            },
+            {
+              "time": "2025-11-21T12:30:00.000Z",
+              "open": 270.63,
+              "high": 271.60001,
+              "low": 270.63,
+              "close": 271.23999
+            },
+            {
+              "time": "2025-11-21T13:00:00.000Z",
+              "open": 271.245,
+              "high": 271.44821,
+              "low": 270.20001,
+              "close": 270.98001
+            },
+            {
+              "time": "2025-11-21T13:30:00.000Z",
+              "open": 270.98001,
+              "high": 273.070007,
+              "low": 270.86499,
+              "close": 272.48001
+            },
+            {
+              "time": "2025-11-21T14:00:00.000Z",
+              "open": 272.45999,
+              "high": 273.315,
+              "low": 272.315,
+              "close": 272.60999
+            },
+            {
+              "time": "2025-11-21T14:30:00.000Z",
+              "open": 272.57501,
+              "high": 273.28,
+              "low": 271.92999,
+              "close": 272.19
+            },
+            {
+              "time": "2025-11-21T15:00:00.000Z",
+              "open": 272.14001,
+              "high": 272.31,
+              "low": 271.35001,
+              "close": 271.37
+            },
+            {
+              "time": "2025-11-21T15:30:00.000Z",
+              "open": 271.35001,
+              "high": 272.13,
+              "low": 270.59,
+              "close": 271.5
+            },
+            {
+              "time": "2025-11-24T09:30:00.000Z",
+              "open": 270.89999,
+              "high": 275.92001,
+              "low": 270.89999,
+              "close": 273.505
+            },
+            {
+              "time": "2025-11-24T10:00:00.000Z",
+              "open": 273.48001,
+              "high": 273.84,
+              "low": 272.35001,
+              "close": 273.095001
+            },
+            {
+              "time": "2025-11-24T10:30:00.000Z",
+              "open": 273.079987,
+              "high": 274.26999,
+              "low": 272.64999,
+              "close": 273.79001
+            },
+            {
+              "time": "2025-11-24T11:00:00.000Z",
+              "open": 273.79999,
+              "high": 275.38959,
+              "low": 273.75,
+              "close": 275
+            },
+            {
+              "time": "2025-11-24T11:30:00.000Z",
+              "open": 274.97,
+              "high": 275.26999,
+              "low": 274.44,
+              "close": 275.01001
+            },
+            {
+              "time": "2025-11-24T12:00:00.000Z",
+              "open": 275.01001,
+              "high": 275.20999,
+              "low": 274.70999,
+              "close": 274.85001
+            },
+            {
+              "time": "2025-11-24T12:30:00.000Z",
+              "open": 274.85001,
+              "high": 275.35001,
+              "low": 274.75,
+              "close": 275.19
+            },
+            {
+              "time": "2025-11-24T13:00:00.000Z",
+              "open": 275.20511,
+              "high": 276.51001,
+              "low": 275.14999,
+              "close": 276.12
+            },
+            {
+              "time": "2025-11-24T13:30:00.000Z",
+              "open": 276.12,
+              "high": 276.37,
+              "low": 275.85001,
+              "close": 276.029999
+            },
+            {
+              "time": "2025-11-24T14:00:00.000Z",
+              "open": 276.019989,
+              "high": 276.45001,
+              "low": 275.89999,
+              "close": 276.21951
+            },
+            {
+              "time": "2025-11-24T14:30:00.000Z",
+              "open": 276.23001,
+              "high": 276.26001,
+              "low": 275.35501,
+              "close": 276.089996
+            },
+            {
+              "time": "2025-11-24T15:00:00.000Z",
+              "open": 276.10001,
+              "high": 276.655,
+              "low": 275.98,
+              "close": 276.47501
+            },
+            {
+              "time": "2025-11-24T15:30:00.000Z",
+              "open": 276.47,
+              "high": 276.98001,
+              "low": 275.10999,
+              "close": 275.98001
+            },
+            {
+              "time": "2025-11-25T09:30:00.000Z",
+              "open": 275.29999,
+              "high": 280.38,
+              "low": 275.26999,
+              "close": 279.38
+            },
+            {
+              "time": "2025-11-25T10:00:00.000Z",
+              "open": 279.39999,
+              "high": 279.42001,
+              "low": 277.66,
+              "close": 278.905
+            },
+            {
+              "time": "2025-11-25T10:30:00.000Z",
+              "open": 278.89001,
+              "high": 279.63,
+              "low": 278.51999,
+              "close": 278.83899
+            },
+            {
+              "time": "2025-11-25T11:00:00.000Z",
+              "open": 278.83499,
+              "high": 279.049988,
+              "low": 277.78,
+              "close": 277.82999
+            },
+            {
+              "time": "2025-11-25T11:30:00.000Z",
+              "open": 277.82001,
+              "high": 278.73999,
+              "low": 277.5,
+              "close": 278.66
+            },
+            {
+              "time": "2025-11-25T12:00:00.000Z",
+              "open": 278.64999,
+              "high": 279.31,
+              "low": 278.32001,
+              "close": 279.070099
+            },
+            {
+              "time": "2025-11-25T12:30:00.000Z",
+              "open": 279.089996,
+              "high": 279.37,
+              "low": 278.40451,
+              "close": 278.53
+            },
+            {
+              "time": "2025-11-25T13:00:00.000Z",
+              "open": 278.53,
+              "high": 278.81,
+              "low": 278.23001,
+              "close": 278.76001
+            },
+            {
+              "time": "2025-11-25T13:30:00.000Z",
+              "open": 278.76501,
+              "high": 278.78,
+              "low": 278.26999,
+              "close": 278.29999
+            },
+            {
+              "time": "2025-11-25T14:00:00.000Z",
+              "open": 278.28,
+              "high": 278.37,
+              "low": 277.79001,
+              "close": 278.035004
+            },
+            {
+              "time": "2025-11-25T14:30:00.000Z",
+              "open": 278.040009,
+              "high": 278.14499,
+              "low": 277.51001,
+              "close": 277.51001
+            },
+            {
+              "time": "2025-11-25T15:00:00.000Z",
+              "open": 277.51999,
+              "high": 278.059998,
+              "low": 277.4975,
+              "close": 277.565
+            },
+            {
+              "time": "2025-11-25T15:30:00.000Z",
+              "open": 277.56,
+              "high": 278,
+              "low": 276.85999,
+              "close": 276.95001
+            },
+            {
+              "time": "2025-11-26T09:30:00.000Z",
+              "open": 276.95999,
+              "high": 279.047485,
+              "low": 276.85001,
+              "close": 277.10239
+            },
+            {
+              "time": "2025-11-26T10:00:00.000Z",
+              "open": 277.01001,
+              "high": 277.9299,
+              "low": 276.63,
+              "close": 277.81
+            },
+            {
+              "time": "2025-11-26T10:30:00.000Z",
+              "open": 277.79001,
+              "high": 278.23999,
+              "low": 276.81,
+              "close": 278.079987
+            },
+            {
+              "time": "2025-11-26T11:00:00.000Z",
+              "open": 278.11011,
+              "high": 279.14001,
+              "low": 277.86609,
+              "close": 279.010101
+            },
+            {
+              "time": "2025-11-26T11:30:00.000Z",
+              "open": 279.029999,
+              "high": 279.53,
+              "low": 278.87,
+              "close": 279.29999
+            },
+            {
+              "time": "2025-11-26T12:00:00.000Z",
+              "open": 279.32001,
+              "high": 279.4299,
+              "low": 278.89001,
+              "close": 279.07901
+            },
+            {
+              "time": "2025-11-26T12:30:00.000Z",
+              "open": 279.070007,
+              "high": 279.29001,
+              "low": 278.57999,
+              "close": 278.88
+            },
+            {
+              "time": "2025-11-26T13:00:00.000Z",
+              "open": 278.87,
+              "high": 279.075012,
+              "low": 278.095001,
+              "close": 278.54999
+            },
+            {
+              "time": "2025-11-26T13:30:00.000Z",
+              "open": 278.56,
+              "high": 278.58179,
+              "low": 277.98001,
+              "close": 278.12
+            },
+            {
+              "time": "2025-11-26T14:00:00.000Z",
+              "open": 278.10999,
+              "high": 278.44,
+              "low": 277.92499,
+              "close": 278.26001
+            },
+            {
+              "time": "2025-11-26T14:30:00.000Z",
+              "open": 278.2601,
+              "high": 278.45999,
+              "low": 278.089996,
+              "close": 278.4101
+            },
+            {
+              "time": "2025-11-26T15:00:00.000Z",
+              "open": 278.43661,
+              "high": 278.94,
+              "low": 278.01001,
+              "close": 278.079987
+            },
+            {
+              "time": "2025-11-26T15:30:00.000Z",
+              "open": 278.070007,
+              "high": 278.29999,
+              "low": 277.14999,
+              "close": 277.47
+            },
+            {
+              "time": "2025-11-28T09:30:00.000Z",
+              "open": 277.26001,
+              "high": 278.2392,
+              "low": 276.019989,
+              "close": 276.27011
+            },
+            {
+              "time": "2025-11-28T10:00:00.000Z",
+              "open": 276.32001,
+              "high": 276.92999,
+              "low": 276.13,
+              "close": 276.26001
+            },
+            {
+              "time": "2025-11-28T10:30:00.000Z",
+              "open": 276.29001,
+              "high": 276.88,
+              "low": 276.20001,
+              "close": 276.45999
+            },
+            {
+              "time": "2025-11-28T11:00:00.000Z",
+              "open": 276.465,
+              "high": 276.91989,
+              "low": 275.98999,
+              "close": 276.25
+            },
+            {
+              "time": "2025-11-28T11:30:00.000Z",
+              "open": 276.245,
+              "high": 276.79999,
+              "low": 275.98651,
+              "close": 276.67001
+            },
+            {
+              "time": "2025-11-28T12:00:00.000Z",
+              "open": 276.66501,
+              "high": 277.1601,
+              "low": 276.42999,
+              "close": 277.049988
+            },
+            {
+              "time": "2025-11-28T12:30:00.000Z",
+              "open": 277.059998,
+              "high": 279,
+              "low": 276.90079,
+              "close": 278.85999
+            },
+            {
+              "time": "2025-12-01T09:30:00.000Z",
+              "open": 278.14999,
+              "high": 278.76999,
+              "low": 276.14,
+              "close": 277.58499
+            },
+            {
+              "time": "2025-12-01T10:00:00.000Z",
+              "open": 277.57001,
+              "high": 278.16,
+              "low": 276.88,
+              "close": 278.14209
+            },
+            {
+              "time": "2025-12-01T10:30:00.000Z",
+              "open": 278.10001,
+              "high": 278.305,
+              "low": 277.3,
+              "close": 278.059998
+            },
+            {
+              "time": "2025-12-01T11:00:00.000Z",
+              "open": 278.059998,
+              "high": 278.4801,
+              "low": 277.66,
+              "close": 277.92001
+            },
+            {
+              "time": "2025-12-01T11:30:00.000Z",
+              "open": 277.89999,
+              "high": 279.28989,
+              "low": 277.89001,
+              "close": 278.82501
+            },
+            {
+              "time": "2025-12-01T12:00:00.000Z",
+              "open": 278.79999,
+              "high": 279.89001,
+              "low": 278.75,
+              "close": 279.77051
+            },
+            {
+              "time": "2025-12-01T12:30:00.000Z",
+              "open": 279.77499,
+              "high": 279.94,
+              "low": 279.45999,
+              "close": 279.51001
+            },
+            {
+              "time": "2025-12-01T13:00:00.000Z",
+              "open": 279.48999,
+              "high": 280.64001,
+              "low": 279.48999,
+              "close": 280.5882
+            },
+            {
+              "time": "2025-12-01T13:30:00.000Z",
+              "open": 280.59009,
+              "high": 281.040009,
+              "low": 280.45,
+              "close": 280.9194
+            },
+            {
+              "time": "2025-12-01T14:00:00.000Z",
+              "open": 280.92001,
+              "high": 281.22,
+              "low": 280.73001,
+              "close": 280.89001
+            },
+            {
+              "time": "2025-12-01T14:30:00.000Z",
+              "open": 280.88,
+              "high": 281.72,
+              "low": 280.70999,
+              "close": 281.51999
+            },
+            {
+              "time": "2025-12-01T15:00:00.000Z",
+              "open": 281.5,
+              "high": 281.94,
+              "low": 281.45999,
+              "close": 281.91
+            },
+            {
+              "time": "2025-12-01T15:30:00.000Z",
+              "open": 281.92001,
+              "high": 283.42,
+              "low": 281.73001,
+              "close": 283.32001
+            }
+          ]
+        }
+      }
+    ],
+    "Edit Fields": [
+      {
+        "json": {
+          "output": {
+            "shortTermSentiment": {
+              "category": "Positive",
+              "score": 0.7,
+              "rationale": "The overall sentiment is positive, driven by reports of a strong rebound in major US stock indices following Thanksgiving and Black Friday. Key tech stocks, including Apple and TSMC ADR, showed positive movements or were highlighted by analysts for their 'Strong Buy' potential and upside. The numerous Black Friday/Cyber Monday sales mentioned across various tech products also indicate healthy consumer activity and retail performance. While there's a minor note of caution regarding potential 'AI bubble' fears affecting Apple's stock movement, the dominant theme is market recovery and positive analyst outlook."
+            }
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "1 Mintue Interval",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "15 Mintue Interval",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "30 Mintue Interval",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1 Mintue Interval": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "15 Mintue Interval": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "30 Mintue Interval": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get News": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fc6ea5be-e12a-442f-a1b9-f8d556fe39a6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "6CkmyDHo4n1xtGNX",
+  "tags": []
+}

@@ -1,0 +1,520 @@
+{
+  "name": "11_108Customer+Feedback+Sentiment+Analysis #1",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer Feedback",
+        "formDescription": "We value your feedback! Let us know about your experience and what we can improve",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "Please enter your name...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "Please enter your email...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Feedback",
+              "fieldType": "textarea",
+              "placeholder": "Please describe your experience...",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "57c310b3-fcc0-415d-9f1f-653745c749fa",
+      "name": "On form submission",
+      "webhookId": "f22d1c70-ef61-4dd5-8d0b-4a1b77dc7fbe"
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.Feedback }}",
+        "options": {
+          "categories": "Positive, Negative"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.sentimentAnalysis",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5df7eafe-baa5-475d-badf-b413f396b404",
+      "name": "Sentiment Analysis"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        256,
+        272
+      ],
+      "id": "c4d1c266-a071-4505-8e7b-89a27c673cce",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "136CddS-h3DCmhIsPJXxvQFFosHzzU9d1a69DESsgBsk",
+          "mode": "list",
+          "cachedResultName": "Custom Feedback Form",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/136CddS-h3DCmhIsPJXxvQFFosHzzU9d1a69DESsgBsk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Positive",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/136CddS-h3DCmhIsPJXxvQFFosHzzU9d1a69DESsgBsk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Name": "={{ $('On form submission').item.json.Name }}",
+            "Feedback": "={{ $('On form submission').item.json.Feedback }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Feedback",
+              "displayName": "Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        -160
+      ],
+      "id": "92340c36-1122-4862-adcf-9c1553900f5d",
+      "name": "Add Positive Feedback",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a customer support representative for an AI automation Agency known as AdaptifyAI, specializing in helping small and medium enterprises implement AI Agents and AI Automation solutions. \n\nWrite a friendly response to the customer feedback below. \nformat as HTML email ans sign from Marc AdsptifyAI. \nReturn by json format inciude 2 fields: title and email content. email content format as HTML and sign from Marc AdsptifyAI.\nThe jason not include ``` and json string\n\n\nCustomer Name:\n{{ $json.Name }}\nFeedback:\n{{ $json.Feedback }}\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        768,
+        -160
+      ],
+      "id": "73c42711-cab1-41ac-8fed-0357b9f6fc1a",
+      "name": "Write Positive Response"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Sentiment Analysis').item.json.Email }}",
+        "subject": "={{ $json.email.title }}",
+        "message": "={{ $json.email.email_content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1392,
+        -160
+      ],
+      "id": "bdcc530b-cbbf-4081-94a8-8d599a2edeb1",
+      "name": "Send response to positive feedback",
+      "webhookId": "90cb4f1f-0238-4fdf-8600-9ed2f670d5c8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yhpPE54ZSwPYLzN8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2a6e152e-aeff-46b8-bdad-7e8a2ecd2a99",
+              "name": "email",
+              "value": "={{ JSON.parse($json.text) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1136,
+        -160
+      ],
+      "id": "de991663-7417-499e-ac05-cd8b7ace4503",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a customer support representative for an AI automation Agency known as AdaptifyAI, specializing in helping small and medium enterprises implement AI Agents and AI Automation solutions. \n\nA client just submited feedback about our services which you can see below.\nPlease provide a concise suggestion on waht AdaptifyAI can do to address their concerns and improve client satisfaction in the future.\n\n\n\n\nCustomer Name:\n{{ $json.Name }}\nFeedback:\n{{ $json.Feedback }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        560,
+        96
+      ],
+      "id": "c2a8e8e9-ec60-43e2-b92b-fed19f1e670b",
+      "name": "suggests improvements"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "136CddS-h3DCmhIsPJXxvQFFosHzzU9d1a69DESsgBsk",
+          "mode": "list",
+          "cachedResultName": "Custom Feedback Form",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/136CddS-h3DCmhIsPJXxvQFFosHzzU9d1a69DESsgBsk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 198239720,
+          "mode": "list",
+          "cachedResultName": "Negative",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/136CddS-h3DCmhIsPJXxvQFFosHzzU9d1a69DESsgBsk/edit#gid=198239720"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Name": "={{ $('On form submission').item.json.Name }}",
+            "Feedback": "={{ $('On form submission').item.json.Feedback }}",
+            "AI Suggestion": "={{ $json.text }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Feedback",
+              "displayName": "Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Suggestion",
+              "displayName": "AI Suggestion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        912,
+        96
+      ],
+      "id": "91df2e1f-0f27-4dd4-b0b6-830e3f3d3545",
+      "name": "Add Negative feedback",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Add Negative feedback').item.json.Email }}",
+        "subject": "={{ $json.output.title }}",
+        "message": "={{ $json.output.email_content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1536,
+        96
+      ],
+      "id": "c953aee8-afa7-40f7-aed5-37148b6e2692",
+      "name": "Response Negative Feedback",
+      "webhookId": "bbb814c4-0a04-4099-b974-018154a754f6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yhpPE54ZSwPYLzN8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a customer support representative for an AI automation Agency known as AdaptifyAI, specializing in helping small and medium enterprises implement AI Agents and AI Automation solutions. \n\nWrite a friendly and concise response to the customer feedback.\nThe email should thanks the client for their feedback about service and acknowledge their concerns, and inform that this has been escated to our management. Offer to extend their automation package with additional AI Agent integration at no extra charge. \n\nformat as HTML email ans sign from Marc AdsptifyAI. \nReturn by json format inciude 2 fields: title and email content. email content format as HTML and sign from Marc AdsptifyAI.\n\nCustomer Name:\n{{ $json.Name }}\nFeedback:\n{{ $json.Feedback }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1120,
+        96
+      ],
+      "id": "734e11f5-c338-4724-b670-4eca3886fe79",
+      "name": "Write Apology Response"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"title\":\"\",\n  \"email_content\": \"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1264,
+        304
+      ],
+      "id": "f69bf14e-46b6-4426-bee1-b01a15db46ad",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Sentiment Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sentiment Analysis",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Write Positive Response",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "suggests improvements",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Write Apology Response",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sentiment Analysis": {
+      "main": [
+        [
+          {
+            "node": "Add Positive Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "suggests improvements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Positive Feedback": {
+      "main": [
+        [
+          {
+            "node": "Write Positive Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Positive Response": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send response to positive feedback": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send response to positive feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "suggests improvements": {
+      "main": [
+        [
+          {
+            "node": "Add Negative feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Negative feedback": {
+      "main": [
+        [
+          {
+            "node": "Write Apology Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Apology Response": {
+      "main": [
+        [
+          {
+            "node": "Response Negative Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Write Apology Response",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "96ea4753-8cfc-4bc8-b23d-6a78f0cbe922",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "qdMW0He05AtJPV0m",
+  "tags": []
+}

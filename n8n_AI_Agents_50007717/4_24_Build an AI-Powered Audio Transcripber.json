@@ -1,0 +1,221 @@
+{
+  "name": "4_24_Build an AI-Powered Audio Transcripber",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1nx5I0QKVDRNuAxxzWV3Ck03e2h0d8sEB",
+          "mode": "list",
+          "cachedResultName": "Recordings",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1nx5I0QKVDRNuAxxzWV3Ck03e2h0d8sEB"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b32ba518-6ac2-4f2b-bf8b-b67f0e6f9319",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "fec0b74a-2a64-4b8e-aa9c-03a7f68e072f",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "7100fa94-e98a-424e-a6a2-5ccb6605fc44",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Transcript:  {{ $json.content.parts[0].text }}"
+            },
+            {
+              "content": "=Instruction: \nSummarize the audio content into plain text, following the structure below.\nRules:\nThe entire summary must not exceed 1200 characters.\nInclude and label all the following sections: title, summary, main_ points, action_items, follow_up, stories, references, arguments, related_topics.\nKeep the style clear, concise, and organized.\nUse short, natural-sounding bullet points for lists.\nExample formtating:\ntitle: Notion Button\nSummary: A collection of buttons for Notion that streamline workflow and save time.\nmain_points:\n- Overview of Notion buttons\n- Example of button use cases\n- Best practices for setup \naction_items:\n- Test different button templates\\n\n- Implement buttons in daily workflows\n- Share templates with team\nfollow_up:\n- Explore advanced button integrations\n- Gather team feedback on usage\nstories:\n- A team improved productivity by 30% using custom buttons\nreferences:\n- Official Notion documentation\n- Community tutorials on Notion workflows\narguments:\n- Buttons reduce repetitive tasks\n- Custom buttons enhance flexibility\nrelated_topics:\n- Notion automations\n- Workflow optimization\n-Team collaboration tools"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        592,
+        0
+      ],
+      "id": "7b0fe363-8a64-4a32-9a27-33a3b0235dd8",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pageId": {
+          "__rl": true,
+          "value": "https://www.notion.so/n8n-transcribe-24459d782bb180529418e2facc58af1a",
+          "mode": "url"
+        },
+        "title": "={{ $('Google Drive Trigger').item.json.originalFilename }}",
+        "blockUi": {
+          "blockValues": [
+            {
+              "type": "heading_1",
+              "textContent": "Summary"
+            },
+            {
+              "textContent": "={{ $json.content.parts[0].text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        0
+      ],
+      "id": "f6c2fdc0-33eb-408d-b71b-630b134e6be7",
+      "name": "Create a page",
+      "credentials": {
+        "notionApi": {
+          "id": "W7eqBVv9t7znxMuX",
+          "name": "Notion account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Create a page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7449209e-4cb8-44aa-a4e8-a356ccc28c23",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "7vrHTie7hGqiV3Bp",
+  "tags": []
+}

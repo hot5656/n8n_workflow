@@ -1,0 +1,87 @@
+{
+  "name": "10_95Sales+Calculator+Example",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2f264a73-247a-40e4-918d-b30cccf48d65",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        752,
+        304
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "12345",
+              "name": "salesData",
+              "type": "array",
+              "value": "[{\"product\":\"Laptop\",\"quantity\":5,\"unitPrice\":999.99,\"date\":\"2024-01-15\"},{\"product\":\"Mouse\",\"quantity\":12,\"unitPrice\":29.99,\"date\":\"2024-01-15\"},{\"product\":\"Keyboard\",\"quantity\":8,\"unitPrice\":79.99,\"date\":\"2024-01-16\"},{\"product\":\"Monitor\",\"quantity\":3,\"unitPrice\":299.99,\"date\":\"2024-01-16\"},{\"product\":\"Laptop\",\"quantity\":2,\"unitPrice\":999.99,\"date\":\"2024-01-17\"}]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1001d246-a3af-4748-a7f8-13289325c827",
+      "name": "Sales Data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        960,
+        304
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst sales = items[0].json.salesData;\n\nconst saleWithTotals = sales.map(sale => ({\n  ...sale,\n  totalPrice: sale.quantity * sale.unitPrice\n}));\n\nconst totalRevenue = saleWithTotals.reduce((sum, sale) => sum + sale.totalPrice, 0);\nconst totalQuantitly = saleWithTotals.reduce((sum, sale) => sum + sale.quantity, 0);\nconst averageOrderValue = totalRevenue / sales.length;\n\n\n\n\n// const productSummary = {};\n// saleWithTotals.forEach(sale => {\n//   if (!productSummary[sale.product]) {\n//     productSummary[sale.product] = {\n//       product: sale.product,\n//       totalQuantity: 0,\n//       totalRevenue: 0,\n//       orderCount: 0\n//     };\n//   }\n//   productSummary[sale.product].totalQuantity += sale.quantity;\n//   productSummary[sale.product].totalRevenue +=  sale.totalPrice;\n//   productSummary[sale.product].orderCount += 1\n// });\n\n\n// 使用註解標注屬性\n/**\n * @typedef {Object} ProductSummaryItem\n * @property {string} product\n * @property {number} totalQuantity\n * @property {number} totalRevenue\n * @property {number} orderCount\n */\n\n/** @type {Object.<string, ProductSummaryItem>} */\n// JSDoc 的型別註解語法，用來告訴編輯器或其他工具，這個變數是一個物件（Object），並且：\n// 物件的鍵（key）是字串（string）型態\n// 物件的值（value）是你自己定義的 ProductSummaryItem 結構物件\n// 這裡的 Object.<string, ProductSummaryItem> 表示「一個以字串為鍵，存放 ProductSummaryItem 型態物件的字典」。\nconst productSummary = {};\n\nsaleWithTotals.forEach(sale => {\n  if (!productSummary[sale.product]) {\n    productSummary[sale.product] = {\n      product: sale.product,\n      totalQuantity: 0,\n      totalRevenue: 0,\n      orderCount: 0\n    };\n  }\n  productSummary[sale.product].totalQuantity += sale.quantity;\n  productSummary[sale.product].totalRevenue += sale.totalPrice;\n  productSummary[sale.product].orderCount += 1;\n});\n\nconst productAnalysis = Object.values(productSummary).map(product => ({\n  ...product,\n  averageOrderValue: product.totalRevenue / product.orderCount,\n  revenuePercentage: (product.totalRevenue/ totalRevenue * 100).toFixed(2)\n}))\n\n\nconst bestSellingProduct = productAnalysis.reduce((best, current) => \n    current.totalQuantity > best.totalQuantity ? current : best\n  );\n\nconst highestRevenueProduct = productAnalysis.reduce((best, current) =>\n    current.totalRevenue > best.totalRevenue ? current : best\n  );\n\n// const bestSellingProduct = productAnalysis.reduce((best, current) => \n//   current.totalQuantity > best.totalQuantity ? current : best\n// );\n\n// const highestRevenueProduct = productAnalysis.reduce((best, current) => \n//   current.totalRevenue > best.totalRevenue ? current : best\n// );\n\nreturn {\n  // productSummary: productSummary,\n  summary: {\n    totalOrders: sales.length,\n    totalRevenue: totalRevenue,\n    totalQuantity: totalQuantitly,\n    averageOrderValue : parseFloat(averageOrderValue.toFixed(2))\n  },\n  bestPerformers : {\n    bestSelling: bestSellingProduct.product,\n    highestRevenue: highestRevenueProduct.product\n  },\n  // bestPerformers: {\n  //   bestSelling: bestSellingProduct.product,\n  //   highestRevenue: highestRevenueProduct.product\n  // },\n  productAnalysis: productAnalysis,\n  salesWithTotals: saleWithTotals \n}\n\n\n\n\n// // Convert to array and add calculations\n// const productAnalysis = Object.values(productSummary).map(product => ({\n//   ...product,\n//   averageOrderValue: product.totalRevenue / product.orderCount,\n//   revenuePercentage: (product.totalRevenue / totalRevenue * 100).toFixed(2)\n// }));\n\n// // Find best performers\n// const bestSellingProduct = productAnalysis.reduce((best, current) => \n//   current.totalQuantity > best.totalQuantity ? current : best\n// );\n\n// const highestRevenueProduct = productAnalysis.reduce((best, current) => \n//   current.totalRevenue > best.totalRevenue ? current : best\n// );\n\n// return {\n//   summary: {\n//     totalOrders: sales.length,\n//     totalRevenue: parseFloat(totalRevenue.toFixed(2)),\n//     totalQuantity: totalQuantity,\n//     averageOrderValue: parseFloat(averageOrderValue.toFixed(2))\n//   },\n//   bestPerformers: {\n//     bestSelling: bestSellingProduct.product,\n//     highestRevenue: highestRevenueProduct.product\n//   },\n//   productAnalysis: productAnalysis,\n//   salesWithTotals: salesWithTotals\n// };"
+      },
+      "id": "a8e5083e-1e25-4457-a7d5-5f83e5300350",
+      "name": "Sales Calculator",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1152,
+        304
+      ],
+      "typeVersion": 2
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sales Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sales Data": {
+      "main": [
+        [
+          {
+            "node": "Sales Calculator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "551c70be-6617-4133-bb4b-623d1d0003dc",
+  "meta": {
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "B3M6X2fV0J3iUphh",
+  "tags": []
+}

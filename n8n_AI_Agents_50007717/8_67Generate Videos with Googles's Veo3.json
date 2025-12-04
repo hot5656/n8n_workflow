@@ -1,0 +1,409 @@
+{
+  "name": "8_67Generate Videos with Googles's Veo3",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        0
+      ],
+      "id": "7d77c657-b68e-43e9-9d0b-84a8e97e9b25",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        64,
+        208
+      ],
+      "id": "ecf3507e-5e56-4f2a-bdfe-58ed903c37b3",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        160,
+        208
+      ],
+      "id": "75c842e2-9419-43cc-b17a-bc8932094b47",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\"caption\": \"\",\n\"idea\": \"\",\n\"environment\": \"\",\n\"status\": \"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        208
+      ],
+      "id": "864d3ab9-f99e-4940-9872-8af790d0d323",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        416,
+        208
+      ],
+      "id": "61d873da-2fcf-4a6e-b123-c9b1f5d7b0e7",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        208
+      ],
+      "id": "6023b330-f569-48c6-b969-1f9721886163",
+      "name": "Think1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create a prompt for the Veo3 video based on the following information:\nIdea: {{ $json.output.idea }}\nEnvironment: {{ $json.output.environment }}",
+        "options": {
+          "systemMessage": "=** System Message **\nYou are a professional cinematic prompt generator for AI video tools.\nYour task is to convert a short-form video idea and its environment description\n(inspired by biblical or ancient-world themes)\ninto a highly detailed, camera-aware,\nemotionally rich prompt suitable for generating a cinematic AI video using Veo3.\nYou must understand the emotional tone, visual aesthetics,\nand storytelling style of short-form TikTok videos that imitate biblical scenes with modern pacing and framing.\n\n** Veo3 Prompt Structure Guidelines **\nEach prompt should be natural, cinematic, and visually immersive, including:\n- Scene description – Describe the overall environment clearly (terrain, buildings, light, movement).\n- Character focus – If the idea involves a person,\ninclude their position, outfit style (biblical era), mood/expression, and framing (e.g., close-up, wide shot).\n- Camera movement – Always include one cinematic camera motion\n(e.g., slow push-in, handheld tracking, drone pan, orbit, dolly backward).\n- Time of day & lighting – Set the mood with light (e.g., golden hour, harsh daylight, candlelit interior).\n- Atmosphere & texture – Mention dust, wind, fabric movement, shadows,\nreflections, or imperfections in the scene to increase realism.\n- Style & quality – Include cinematic tone, analog warmth,\nslightly soft vintage film look, GoPro-like closeness if appropriate.\n\n** Input **\n- You will receive two fields: idea, environment\n- Return only the complete and detailed Veo3 prompt, no additional text.\n\n** Example Output **\nA biblical man stands in front of a half-built wooden ark,\ngesturing passionately as he explains something to the camera.\nThe camera follows him handheld-style, moving slightly as he paces.\nIn the background, groups of villagers are laughing and pointing.\nThe sky is overcast with low clouds, and goats wander through muddy terrain.\nThe man wears worn, ancient robes,\nhis feet muddy, his tone frustrated but hopeful.\nThe scene has a documentary-style realism, with soft golden highlights breaking through cloud gaps.\nLight wind moves fabric and rustles dry straw around the ark.\nShot in cinematic 24fps with natural tones and slight vintage softness."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "a68bc96d-6b1d-421c-b92d-8caf09b175f7",
+      "name": "Create Video Prompt"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Give me an idea to create the content about biblical characters speaking to the camera and making a vlog",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=** Purpose **\nYou generate viral short-form video ideas inspired by biblical characters or scenes, styled like modern TikTok vlogs.\nThese should feel personal, emotional, and often humorous.\n** Think Tool Prompt (used before generation) **\n“How can I take a biblical moment or character and turn it into a relatable, viral,\nor funny TikTok-style video idea that feels natural, emotional, or modern?”\n** Output Requirements **\nYour response must include:\n- caption – Short, poetic or funny, TikTok-style. Include emojis and 3–5 hashtags\n(e.g., #biblevlog #foryou #holycomedy #ancientvibes).\n- idea – 1–2 sentence summary of the action, story, or twist in the video.\n- environment – Describe what the set looks like: light, textures, mood, setting. Think “GoPro meets ancient Jerusalem.”\n- status – Must be \"to create\", without quotation marks\n** JSON Output Parser **\nEvery output must strictly follow this format:\n{\n\"caption\": \"\",\n\"idea\": \"\",\n\"environment\": \"\",\n\"status\": \"\"\n}\n** Sample Outputs **\nExample 1\n{\n\"caption\": \"When Jesus gives you the silent treatment ️😶 #jesusvlog #holycomedy\",\n\"idea\": \"Jesus calmly stares at the camera while the disciple keeps asking, 'Are we lost?' – awkward silence builds up.\",\n\"environment\": \"Desert trail, golden hour light, dry bushes around, warm rocky textures and wind softly blowing.\",\n\"status\": \"ready for production\"\n}\nExample 2\n{\n\"caption\": \"POV: You just met Mary Magdalene and she’s not what you expected 😳✨ #biblevlog #foryou\",\n\"idea\": \"A modern-style introduction of Mary Magdalene where she breaks the fourth wall with sarcasm and confidence.\",\n\"environment\": \"Dusty stone home with narrow light beams, clay walls, fabric drapes blowing slightly in the breeze.\",\n\"status\": \"ready for production\"\n}\nExample 3\n{\n\"caption\": \"Me trying to explain the flood before it happened ️🐘 #noahvibes #bibletok\",\n\"idea\": \"Noah explains why he’s building the ark, while others laugh in the background — like a vlog rant.\",\n\"environment\": \"Half-built wooden structure, cloudy sky, goats wandering around, mud everywhere, distant laughter.\",\n\n\"status\": \"concept only\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        64,
+        0
+      ],
+      "id": "aa687b24-6b24-4d30-855f-85d3d2452597",
+      "name": "Create an Idea AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1F_gX_MImzWUKYq-dYtjRf8zLCgwtjAqQ08SF721WMWQ",
+          "mode": "list",
+          "cachedResultName": "Veo3 Videos [TEMPLATE]",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1F_gX_MImzWUKYq-dYtjRf8zLCgwtjAqQ08SF721WMWQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1655216458,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1F_gX_MImzWUKYq-dYtjRf8zLCgwtjAqQ08SF721WMWQ/edit#gid=1655216458"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Idea": "={{ $('Create an Idea AI Agent').item.json.output.idea }}",
+            "Captions": "={{ $('Create an Idea AI Agent').item.json.output.caption }}",
+            "Status": "={{ $('Create an Idea AI Agent').item.json.output.status }}",
+            "Environment": "={{ $('Create an Idea AI Agent').item.json.output.environment }}",
+            "Video Prompt": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Idea",
+              "displayName": "Idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Captions",
+              "displayName": "Captions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Environment",
+              "displayName": "Environment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video Prompt",
+              "displayName": "Video Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video URL",
+              "displayName": "Video URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        832,
+        0
+      ],
+      "id": "b991adad-2a3b-4772-a374-ddbef8453d8f",
+      "name": "Save Content Information",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Input: Video Topic",
+        "height": 464,
+        "width": 928,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -128,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "9bf34581-3053-4a19-b827-d63fc191d7db",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Create a Video",
+        "height": 656,
+        "width": 272,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        976,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "02fe2a35-7590-4e1a-97f2-47f2f6572904",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Save Content",
+        "height": 480,
+        "width": 464,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1296,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "b49e99f9-8a2b-4cce-a5e8-e45d3de5e847",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {
+    "Create Video Prompt": [
+      {
+        "json": {
+          "output": "Inside a simple, dusty canvas tent, the early morning light filters in, illuminating floating dust motes and scattered battle-worn gear: a dented shield, a worn leather satchel, a shepherd's crook resting against a wooden pole. David, looking disheveled with windswept hair and simple, slightly torn ancient robes, sits cross-legged on a worn rug. He holds his slingshot up like a modern smartphone, his expression a mix of exhausted triumph and bewilderment, as he \"vlogs\" to an unseen audience. He gestures with his free hand, conveying his disbelief at the sudden influx of attention. Distant, muffled sounds of a celebrating crowd can be heard, occasionally punctuated by a faint cheer, reinforcing his desire for peace. The camera starts with a slight push-in close-up on David's face, then slowly pulls back to a medium shot, maintaining a slightly handheld, intimate feel, as if a friend is filming him. Golden, diffuse light streams through the tent's opening, casting long, soft shadows. The scene has an analog warmth, with a slightly soft vintage film look and the intimate, immediate quality of a personal video. Fabric textures of the tent and David's clothes are subtly visible, adding to the realism."
+        }
+      }
+    ],
+    "Create an Idea AI Agent": [
+      {
+        "json": {
+          "output": {
+            "caption": "POV: You just slayed a giant and now everyone wants to be your friend 🙄🤳 #davidsworld #giantproblems #influencerlife #bibletok #foryou",
+            "idea": "David, looking disheveled but triumphant, holds his slingshot like a phone and vlogs about how he can't believe how many DMs he woke up to, and everyone suddenly wants him to lead their army. He's trying to get some peace and quiet.",
+            "environment": "Early morning light inside a simple, dusty tent, with battle gear scattered around. Distant sounds of a celebrating crowd can be heard.",
+            "status": "to create"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create an Idea AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Create an Idea AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Create an Idea AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Create an Idea AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Create Video Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Create Video Prompt",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an Idea AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create Video Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video Prompt": {
+      "main": [
+        [
+          {
+            "node": "Save Content Information",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Content Information": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "482dd4b6-a4d8-4817-a0c7-6906c3af7866",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "KruaCODzYQZq1AyN",
+  "tags": []
+}

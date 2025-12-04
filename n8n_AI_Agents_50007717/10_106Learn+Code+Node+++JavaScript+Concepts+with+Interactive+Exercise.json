@@ -1,0 +1,303 @@
+{
+  "name": "10_106Learn+Code+Node+++JavaScript+Concepts+with+Interactive+Exercise",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "38ce3db6-ce1d-4091-9645-39e674ad1782",
+              "name": "users",
+              "type": "array",
+              "value": "=[{\"firstName\":\"Alice\",\"lastName\":\"Smith\",\"birthDate\":\"1990-05-15\"},{\"firstName\":\"Bob\",\"lastName\":\"Jones\",\"birthDate\":\"1985-11-22\"},{\"firstName\":\"Charlie\",\"lastName\":\"Brown\",\"birthDate\":\"2001-02-10\"}, {\"firstName\":\"Alex\",\"lastName\":\"Garcia\",\"birthDate\":\"1995-07-30\"}]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2c3d38a4-7871-438d-9029-fed521086c0e",
+      "name": "1. Sample Data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1872,
+        720
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "users",
+        "options": {}
+      },
+      "id": "2d51d5a5-0691-46f7-b905-b2ccf9cb17d4",
+      "name": "2. Split Out Users",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        2096,
+        720
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const user = $input.item.json;\nconst fullName = `${user.firstName} ${user.lastName}`;\n\nconst  birthDate = new Date(user.birthDate)\nconst ageDiffMs = Date.now() - birthDate.getTime();\nconst ageDate = new Date(ageDiffMs);\nconst age = Math.abs(ageDate.getFullYear()-1970);\nconsole.log(`name:${fullName} age:${age}`)\n\nreturn {\n  ...user,\n  fullName,\n  age\n}\n\n// // This code runs for EACH user individually.\n\n// // 1. Get the data for the current item\n// const user = $input.item.json;\n\n// // 2. Perform operations\n// const fullName = `${user.firstName} ${user.lastName}`;\n\n// const birthDate = new Date(user.birthDate);\n// const ageDiffMs = Date.now() - birthDate.getTime();\n// const ageDate = new Date(ageDiffMs);\n// const age = Math.abs(ageDate.getUTCFullYear() - 1970);\n\n// console.log(`Processing user: ${fullName}, Age: ${age}`);\n\n// // 3. Return the new data, keeping the original fields\n// return {\n//   ...user, // This keeps the original data (firstName, lastName, etc.)\n//   fullName: fullName,\n//   age: age\n// };"
+      },
+      "id": "5de4adcd-ba11-47bb-b0ef-91fba1b67bdb",
+      "name": "3. Process Each User",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2416,
+        720
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const users = $items();\n\nconst totalAge = users.reduce((sum,user) => {\n  return sum + user.json.age\n}, 0);\n  \nreturn {\n  totalUsers: users.length,\n  averageAge: parseFloat(totalAge / users.length)\n}\n\n// // This code runs only ONCE for ALL users.\n\n// // 1. Get all items from the previous node\n// const allUsers = $items();\n\n// // 2. Perform an aggregation\n// const totalAge = allUsers.reduce((sum, item) => {\n//   return sum + item.json.age;\n// }, 0);\n\n// const userCount = allUsers.length;\n// const averageAge = totalAge / userCount;\n\n// console.log(`Calculated average age for ${userCount} users.`);\n\n// // 3. Return a single new item with the result\n// return [\n//   {\n//     json: {\n//       totalUsers: userCount,\n//       averageAge: parseFloat(averageAge.toFixed(2)) // Format to 2 decimal places\n//     }\n//   }\n// ];"
+      },
+      "id": "17a7da58-8217-4419-9157-87f48ca2a937",
+      "name": "5. Calculate Average Age",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        3216,
+        720
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const user = $input.item.json;\n\nconst url = `https://api.genderize.io?name=${user.firstName}`\n\n// wait http response\nconst response = await this.helpers.httpRequest({url: url, json: true});\n// const response = await this.helpers.httpRequest({ url: url, json: true });\n\nreturn{\n  ...user,\n  gender: response.gender ,\n  genderProbability: response.probability\n}\n\n// // ADVANCED: This code calls an external API for each user.\n\n// // 1. Get the data for the current item\n// const user = $input.item.json;\n\n// // 2. Use a helper function to make an HTTP request\n// // We'll use a free API to guess the gender based on the first name.\n// const url = `https://api.genderize.io?name=${user.firstName}`;\n\n// console.log(`Fetching external data for ${user.firstName} from ${url}`)\n\n// // this.helpers.httpRequest is a powerful built-in function.\n// // We use 'await' because it's an asynchronous operation.\n// const response = await this.helpers.httpRequest({ url: url, json: true });\n\n// // 3. Return the original data merged with the new API data\n// return {\n//   ...user, // Keep all existing data (fullName, age, etc.)\n//   gender: response.gender,\n//   genderProbability: response.probability\n// };"
+      },
+      "id": "3a8ebfc0-548a-4d6c-bec4-20637e837d36",
+      "name": "4. Fetch External Data (Advanced)",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2816,
+        720
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "#### ▶️ STARTING POINT: Sample Data\n\nThese nodes prepare our data for the tutorial.\n\n1.  **`1. Sample Data`**: Creates a list of users. Feel free to edit the values here to experiment!\n2.  **`2. Split Out Users`**: Splits the list into multiple items, one for each user. This is necessary so the next Code nodes can process them one by one.",
+        "height": 420,
+        "width": 440,
+        "color": 5
+      },
+      "id": "4411ebb2-0f5a-4d0a-8956-934e8dbc482d",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1808,
+        480
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "#### ⚙️ LESSON 1: Processing Each Item\n\nThis node is in **\"Run Once for Each Item\"** mode. It executes once for every user.\n\n**Goal:** Enrich each user's data.\n\n**Key Concepts:**\n*   `$input.item.json`: Accesses the data of the *current* item being processed.\n*   `return { ... }`: Returns an object that becomes the new output for the item. The `...user` trick keeps the original data.\n\n\nRun the workflow and check this node's output: you'll see multiple items, each with a new `fullName` and `age`.",
+        "height": 580,
+        "width": 380,
+        "color": 7
+      },
+      "id": "2486530d-6c77-4b4e-bdbf-768f18b1bbe4",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2272,
+        320
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "#### 🚀 ADVANCED LESSON 2: Using Helpers\n\nThis node also runs for each item, but demonstrates a powerful, advanced feature.\n\n**Goal:** Enrich data by calling an external API from code.\n\n**Key Concepts:**\n*   `this.helpers.httpRequest`: A built-in function to make API calls directly. This is great for dynamic URLs or when you need to add logic before or after the call.\n*   `await`: We use this because making an API call is an *asynchronous* operation.\n\n\nCheck the output: each user now has `gender` data fetched from the web!",
+        "height": 600,
+        "width": 380,
+        "color": 6
+      },
+      "id": "ef974f89-c3f4-4ebd-aea0-1fa90e83a476",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2672,
+        304
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "#### ⚙️ LESSON 3: Processing All Items at Once\n\nThis node is in **\"Run Once for All Items\"** mode. It runs only once and sees all items at the same time.\n\n**Goal:** Aggregate data to create a summary.\n\n**Key Concepts:**\n*   `$items()`: Returns an **array** of all items from the previous node.\n*   `return [ { json: { ... } } ]`: Returns an array containing a single new item with the final result.\n\n\nCheck this node's output: there is only one item containing the total user count and their average age.",
+        "height": 580,
+        "width": 380,
+        "color": 7
+      },
+      "id": "4ea6f3fc-e0b3-430a-b532-4951c60e7bf7",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3072,
+        320
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "jsCode": "const allUsers = $(\"4. Fetch External Data (Advanced)\").all()\n\nlet csvContent = \"FullName, Age, GenderGuss, ProcessedBy\\n\";\n\nfor (const item of allUsers) {\n  const user = item.json;\n  const row = `\"${user.fullName}\",${user.age},${user.gender},n8n`;\n  csvContent += row + '\\n';\n}\n\n// string to bin\nconst binaryData = await this.helpers.prepareBinaryData(Buffer.from(csvContent), 'user_report2.csv');\n\nreturn {\n  json :{\n    reportGenerated : new Date().toISOString(),\n    userCount : allUsers.length\n  },\n  binary: {\n    report: binaryData\n  }\n}\n\n// // LESSON 4 (EXPERT): Creating a binary file.\n\n// // This node runs only ONCE for ALL items.\n\n// // 1. Get all items from the previous node\n// const allUsers = $(\"4. Fetch External Data (Advanced)\").all();\n\n// // 2. Create a CSV string from the data\n// let csvContent = \"FullName,Age,GenderGuess,ProcessedBy\\n\"; // CSV Header\n\n// for (const item of allUsers) {\n//   const user = item.json;\n//   const row = `\"${user.fullName}\",${user.age},${user.gender},n8n`;\n//   csvContent += row + \"\\n\";\n// }\n\n// // 3. Use a helper to create a binary file from the string\n// const binaryData = await this.helpers.prepareBinaryData(Buffer.from(csvContent), 'user_report.csv');\n\n// // 4. Return a new item containing the binary data\n// return [\n//   {\n//     json: {\n//       reportGenerated: new Date().toISOString(),\n//       userCount: allUsers.length\n//     },\n//     binary: {\n//       'report': binaryData\n//     }\n//   }\n// ];"
+      },
+      "id": "ea9a4b1f-7bca-4a2e-9f74-c75802a66d98",
+      "name": "6. Create a Binary File (Expert)",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        3616,
+        720
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "#### 📄 EXPERT LESSON 4: Creating Files\n\n**Goal:** Aggregate all items and generate a binary file (like a CSV in that case).\n**Mode:** `Run Once for All Items`\n\n**Key Concepts:**\n*   `$(\"4. Fetch External Data (Advanced)\").all()`: Gets an array of ALL items from the 4th step.\n*   `this.helpers.prepareBinaryData`: Converts raw data (like a text string) into a proper binary file that n8n can use.\n*   `Buffer`: A standard way to handle binary data in JavaScript.",
+        "height": 580,
+        "width": 380,
+        "color": 3
+      },
+      "id": "fe20b464-47e7-49fb-8b1f-f6a2732d253d",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3472,
+        320
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "99a29dae-c8c1-4f3b-bd57-fd9b4bb21cdd",
+      "name": "Start Tutorial",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        1584,
+        720
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Set up steps\n\nThis workflow is a self-contained tutorial and requires no setup.\n\n1. Explore the Nodes: Click on each of the Code nodes to read the code and the comments explaining each step, from basic to advanced.\n\n2. Run the Workflow: Click \"Execute Workflow\" to see it in action.\n\n3. Check the Output: Click on each node after the execution to see how the data is transformed at each stage. Notice how the data is progressively enriched.\n\n4. Experiment! Try changing the data in the 1. Sample Data node, or modify the code in the Code nodes to see what happens.",
+        "height": 464,
+        "width": 656,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        976,
+        192
+      ],
+      "id": "d276b09b-b662-4716-8776-0b5053a47058",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "users",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "email",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2064,
+        224
+      ],
+      "id": "45e2b9b5-92ec-4cd8-b5e0-709bc4910ae6",
+      "name": "Split Out"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "1. Sample Data": {
+      "main": [
+        [
+          {
+            "node": "2. Split Out Users",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Tutorial": {
+      "main": [
+        [
+          {
+            "node": "1. Sample Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Split Out Users": {
+      "main": [
+        [
+          {
+            "node": "3. Process Each User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Process Each User": {
+      "main": [
+        [
+          {
+            "node": "4. Fetch External Data (Advanced)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Calculate Average Age": {
+      "main": [
+        [
+          {
+            "node": "6. Create a Binary File (Expert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Fetch External Data (Advanced)": {
+      "main": [
+        [
+          {
+            "node": "5. Calculate Average Age",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3c784191-99a2-4462-b994-0d595bf0a6ee",
+  "meta": {
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "lK4ywMlbNCfe1QNT",
+  "tags": []
+}

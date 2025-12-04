@@ -1,0 +1,80 @@
+{
+  "name": "10_96 class example",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "71cb19cb-4b0e-40e0-a790-3f5aa147a567",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"students\":[\n    {\n      \"studentName\": \"Emma Wilson\",\n      \"mathScore\": 85,\n      \"englishScore\": 92,\n      \"scienceScore\": 78,\n      \"attentionPresent\": 95,\n      \"isFullTime\": true\n    },\n    {\n      \"studentName\": \"Alen Chen\",\n      \"mathScore\": 72,\n      \"englishScore\": 68,\n      \"scienceScore\": 81,\n      \"attentionPresent\": 88,\n      \"isFullTime\": false\n    },\n    {\n      \"studentName\": \"Robert Kao\",\n      \"mathScore\": 94,\n      \"englishScore\": 89,\n      \"scienceScore\": 97,\n      \"attentionPresent\": 92,\n      \"isFullTime\": true\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d5af82a1-00ba-4ce0-8395-281f27896570",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// get data\nconst students = $input.all()[0].json.students\n\nconst processStudents = students.map(student => {\n  const totalPoints = student.mathScore + student.englishScore + student.scienceScore;\n  const averageScore = totalPoints / 3;\n\n  let letterGrand;\n  if (averageScore >=90) {\n    letterGrand = 'A';\n  }else if (averageScore >=80) {\n    letterGrand = 'B';\n  }else if (averageScore >=70) {\n    letterGrand = 'C';\n  }else if (averageScore >=60) {\n    letterGrand = 'D';\n  }else {\n    letterGrand = 'F';\n  }\n\n  const isHonorRoll = averageScore >= 85 && student.attentionPresent >= 90;\n  const scholarshipEligible = (averageScore >= 88 && student.isFullTime) ? 'Yes' : 'No';\n  const congratsMessage = `Great job, ${student.studentName}! Your average is ${averageScore.toFixed(1)}`;\n  return {\n    json: {\n      ...student,\n      averageScore: Math.round(averageScore),\n      letterGrade: letterGrand,\n      isHonorRoll: isHonorRoll,\n      scholashipEligible: scholarshipEligible,\n      personMessage: congratsMessage\n    }\n  }\n});\n\nlet classTotal = 0;\nlet honorRollCount = 0;\nfor(let i = 0 ; i < processStudents.length ; i++ ){\n  classTotal += processStudents[i].json.averageScore;\n\n  if (processStudents[i].json.isFullTime) {\n    honorRollCount += 1;\n  }\n}\n\nconst classAverage = classTotal / processStudents.length;\n\nprocessStudents.push({\n  json: {\n    reportType: 'CLASS_SUMMARY',\n    totalStudents: processStudents.length,\n    classAverage: Math.round(classAverage),\n    honorRollStudents: honorRollCount,\n    hornorPercentage: Math.round((honorRollCount / processStudents.length) * 100 )\n  }\n});\n\nreturn processStudents;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "0d0374ce-0db1-4bc4-8768-6f9ef627bc26",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f8debb99-4056-4ea8-9a97-bd8f30994311",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "69Gti1wy17sDrgsE",
+  "tags": []
+}

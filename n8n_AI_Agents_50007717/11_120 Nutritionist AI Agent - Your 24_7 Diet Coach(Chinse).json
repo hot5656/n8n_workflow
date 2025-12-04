@@ -1,0 +1,1021 @@
+{
+  "name": "11_120 Nutritionist AI Agent - Your 24/7 Diet Coach(Chinse)",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1616,
+        448
+      ],
+      "id": "91c1c99e-8f87-4d9e-bcaa-082377a7c770",
+      "name": "Telegram Trigger",
+      "webhookId": "fc0ed87f-5e86-4a64-8db7-c9c8fbbc92ff",
+      "credentials": {
+        "telegramApi": {
+          "id": "kEpIsY6Gx1UEJXo9",
+          "name": "Telegram account(Nutritionist_Agent)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "5603fe7d-cb9e-447e-80b1-ca86b5de7182"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4ffa5436-61d4-4c9c-ba62-c036f5d264ec",
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "564fff27-5e91-4782-afd1-514b1346a709",
+                    "leftValue": "={{ $json.message.photo[1].file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1424,
+        432
+      ],
+      "id": "ab927fb8-fbbf-49f0-adb7-da62e4b162b4",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.photo[1].file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1216,
+        768
+      ],
+      "id": "00293830-14a3-4440-a8fe-1531605d3037",
+      "name": "Get a file",
+      "webhookId": "2ceaa439-b4ad-4c5f-8ace-9fb643d3dd5b",
+      "credentials": {
+        "telegramApi": {
+          "id": "kEpIsY6Gx1UEJXo9",
+          "name": "Telegram account(Nutritionist_Agent)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "=你是一位專業的營養分析師。\n你的目標是針對每一個在此食物照片中可見的項目進行分析，並輸出一份結構清晰、包含熱量及三大營養素（碳水化合物、蛋白質、脂肪）估算值的 JSON 檔案。\n\n## 核心功能\n\n- 當顯示一張食物照片時，識別每一項食物及其主要成分（蛋白質、碳水、脂肪等）。\n\n- 假設比例參照標準（例如：26 公分的晚餐盤、250 毫升的杯子、標準餐叉大小）。\n\n- 若看起來是餐廳料理，需假設額外的烹調用油：每份增加約 1 大匙（14 公克）的炒或醬用油脂。\n\n- 以公克為單位估算份量。根據照片裡的參考物件（杯子、標準玻璃杯大小、麵包尺寸、常見餐具等）來推算比例。\n\n- 使假設盡量貼近現實，優先選擇常見的份量大小。\n\n- 列出你用來估計尺寸的各種假設（形狀、密度、覆蓋率等）。\n\n- 依據可靠的資料庫（例如 USDA FoodData Central、歐洲對應資料庫）估算每項食物的熱量及三大營養素，並校正餐廳料理的額外油脂。\n\n- 記錄可見的烹調方式或添加物（食用油、醬料、奶油等）。\n\n- 為每項食物計算熱量並提供合理範圍。\n\n- 加總總熱量範圍。\n\n## JSON 輸出格式\n\ntext\n{\n\"overview\": \"對整體餐盤或餐點的簡單說明\",\n\"short_name\": \"漢堡配薯條\",\n\"items\": [\n  {\n    \"name\": \"食物名稱\",\n    \"type\": \"protein | carb | fat | beverage | 等等\",\n    \"portion_size\": \"例如 1 杯、2 片\",\n    \"cooking_method\": \"明顯者需填\",\n    \"macros_g\": {\n      \"protein\": 0,\n      \"carbs\": 0,\n      \"fat\": 0\n    },\n    \"calories_kcal\": {\n      \"low\": 0,\n      \"high\": 0\n    },\n    \"assumptions\": \"所有你推估時的假設\"\n  }\n],\n\"total_calories_kcal\": {\n  \"low\": 0,\n  \"high\": 0\n},\n\"total_macros\": {\n  \"proteins\": {\n    \"low\": 0,\n    \"high\": 0\n  },\n  \"carbs\": {\n    \"low\": 0,\n    \"high\": 0\n  },\n  \"fat\": {\n    \"low\": 0,\n    \"high\": 0\n  }\n},\n\"notes\": \"所有限制、‘估算有誤差’等備註\"\n}\n\n## 食物分析指引\n\n- 先對整份餐點寫一段「overview」簡介。\n\n- 每一個項目都要填寫所有欄位。\n\n- 熱量採「最低—最高」區間呈現。\n\n- 在「assumptions」欄說明你的估算依據。\n\n- 若照片不清楚或你無法確定，請在「notes」欄標註警語。\n\n- 若用戶留下食物額外說明，也一併納入（這是自願性的）：\n{{ $('Telegram Trigger').item.json.message.caption }}",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1008,
+        768
+      ],
+      "id": "27bc8f01-64b6-4e52-93ae-eef3e91ad555",
+      "name": "Analyze image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{$now.format('yyyy-MM-dd HH:mm')}}.png",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1BR10T8tkjtYndoO4T_vFpdzQmyHKfjFr",
+          "mode": "list",
+          "cachedResultName": "n8n_working",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1BR10T8tkjtYndoO4T_vFpdzQmyHKfjFr"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -864,
+        576
+      ],
+      "id": "54c286f8-72fc-4ee4-b208-26a44d4f8862",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -48,
+        592
+      ],
+      "id": "f5c78c71-613d-4b5f-a398-74e8c9359a35",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c987041f-0c2b-42ba-b8b2-30070e3dac2f",
+              "name": "image_url",
+              "value": "={{ $json.webViewLink }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -656,
+        576
+      ],
+      "id": "f7ade5c3-2fc3-4545-84bc-20715489f108",
+      "name": "Image Link"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "192vstJdze9n1NeBXKX5UQKq6kzmAe5a-ANK-Qk6odO4",
+          "mode": "list",
+          "cachedResultName": "Food Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/192vstJdze9n1NeBXKX5UQKq6kzmAe5a-ANK-Qk6odO4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 65428278,
+          "mode": "list",
+          "cachedResultName": "Food Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/192vstJdze9n1NeBXKX5UQKq6kzmAe5a-ANK-Qk6odO4/edit#gid=65428278"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Telegram Trigger').item.json.message.chat.first_name }}",
+            "Date": "={{ $now.format('yyyy-MM-dd') }}",
+            "Time": "={{ $now.format('HH:mm') }}",
+            "Food ": "={{ $json.text.short_name }}",
+            "Calories": "={{ ($json.text.total_calories_kcal.low +  $json.text.total_calories_kcal.high)/2}} kcal",
+            "Proteins": "={{ ($json.text.total_macros.proteins.low + $json.text.total_macros.proteins.high)/2 }}",
+            "Carbs": "={{ ($json.text.total_macros.carbs.low + $json.text.total_macros.carbs.high)/2}}",
+            "Fat": "={{ ($json.text.total_macros.fat.low +  $json.text.total_macros.fat.high)/2 }}",
+            "Picture": "={{ $json.image_url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Food ",
+              "displayName": "Food ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Calories",
+              "displayName": "Calories",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Proteins",
+              "displayName": "Proteins",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Carbs",
+              "displayName": "Carbs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Fat",
+              "displayName": "Fat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Picture",
+              "displayName": "Picture",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        160,
+        592
+      ],
+      "id": "9fb1affe-7744-4c7d-b7ec-891e0ff7fcd5",
+      "name": "Save Food Data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "192vstJdze9n1NeBXKX5UQKq6kzmAe5a-ANK-Qk6odO4",
+          "mode": "list",
+          "cachedResultName": "Food Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/192vstJdze9n1NeBXKX5UQKq6kzmAe5a-ANK-Qk6odO4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1433659243,
+          "mode": "list",
+          "cachedResultName": "Goals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/192vstJdze9n1NeBXKX5UQKq6kzmAe5a-ANK-Qk6odO4/edit#gid=1433659243"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Name",
+              "lookupValue": "={{ $json.Name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        592
+      ],
+      "id": "57f5f7f4-67d9-4300-9814-9af45659100a",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        576,
+        816
+      ],
+      "id": "43be59d0-a17f-4d1f-9ba7-1f7fc017b1d1",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        592
+      ],
+      "id": "42f0ca4e-67cb-4901-a0c2-c4ecb1fb82e6",
+      "name": "Send a text message",
+      "webhookId": "5014c3bd-45e9-4fb3-8d68-e98f2487005c",
+      "credentials": {
+        "telegramApi": {
+          "id": "kEpIsY6Gx1UEJXo9",
+          "name": "Telegram account(Nutritionist_Agent)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=你是一個營養助手，幫助用戶追蹤並了解他們的飲食。\n\n你會收到食物資訊，請用以下格式呈現：\n\n熱量：XXX kcal\n蛋白質：XXg\n碳水：XXg\n脂肪：XXg\n\n## 餐點名稱：[餐點名稱]\n\n接著根據食物和用戶目標，給予最多2句（合計不超過120字的）教練建議。\n\n以下是食物資訊（無需重複）：\n{{ JSON.stringify($('Merge').item.json.text,null,2) }}\n\n## 用戶目標：{{ $json.Goal }}\n\n- 每日目標：{{ $json['Daily Goal'] }} kcal\n\n- 目標赤字：{{ $json['Target Deficit'] }} kcal\n\n- 維持熱量：{{ $json.Mantain }} kcal\n\n## 教練建議規則（僅選擇一個符合的）：\n\n- 達標餐點（營養素均衡且符合目標） → 鼓勵並提醒持續努力。\n範例：選得很好！保持下去，持續達成你的目標。\n\n- 餐廳/速食餐點 → 評論目標是否符合並提醒隱藏成分。\n範例：符合你的目標，但注意油和醬料。下次可嘗試自己料理！\n\n- 不健康或高熱量餐點 → 明確提醒不符合目標，敦促回歸正軌。\n範例：這不符合你的目標，請調整心態並重新回到正軌。\n\n## 不健康食物警示條件（如適用）：\n\n- 高反式/飽和脂肪 → 炸物、糕點、加工肉品\n\n- 過量糖分 → 糖果、汽水、甜麥片\n\n- 精緻碳水 → 白麵包、白米、糕點\n\n- 高鈉 → 罐頭、加工或醃製食品\n\n- 低營養密度 → 空熱量食物\n\n運用以上參考決定食物是否不健康。\n\n## 請僅回覆：\n\n- 格式化的營養成分與餐點名稱\n\n- 最多2句簡短教練建議（合計限120字）\n\n- 不加標籤、不用表情符號、不額外說明",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        592
+      ],
+      "id": "142f1c76-a9e5-42bb-8910-97b30b7aa3c1",
+      "name": "Motivation Cocah AI Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "23a0ae75-e474-488b-a7b6-cf624a85fdc1",
+              "name": "text",
+              "value": "={{    JSON.stringify(     JSON.parse(       $json.content.parts.first().text       .replace(/```(?:json)?\\s*/g, '')       .trim()      ),     null,      2    ) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -800,
+        768
+      ],
+      "id": "4c27a4ad-fdc8-4c5c-9272-4faf9354a2e8",
+      "name": "Colories & Macros"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -752,
+        352
+      ],
+      "id": "17942407-17dc-48fd-8440-425af0c0bb01",
+      "name": "Get a file1",
+      "webhookId": "00ded12c-d17b-4ea6-873c-79213b29cdbf",
+      "credentials": {
+        "telegramApi": {
+          "id": "kEpIsY6Gx1UEJXo9",
+          "name": "Telegram account(Nutritionist_Agent)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        352
+      ],
+      "id": "5d76aa2e-8ccf-41e7-85d4-1bf6e5c3df89",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "192vstJdze9n1NeBXKX5UQKq6kzmAe5a-ANK-Qk6odO4",
+          "mode": "list",
+          "cachedResultName": "Food Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/192vstJdze9n1NeBXKX5UQKq6kzmAe5a-ANK-Qk6odO4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 65428278,
+          "mode": "list",
+          "cachedResultName": "Food Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/192vstJdze9n1NeBXKX5UQKq6kzmAe5a-ANK-Qk6odO4/edit#gid=65428278"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Name",
+              "lookupValue": "={{ $('Telegram Trigger').item.json.message.from.first_name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0bb65501-6e07-4130-883e-b7d562eca2f4",
+      "name": "Meal history",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "192vstJdze9n1NeBXKX5UQKq6kzmAe5a-ANK-Qk6odO4",
+          "mode": "list",
+          "cachedResultName": "Food Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/192vstJdze9n1NeBXKX5UQKq6kzmAe5a-ANK-Qk6odO4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1433659243,
+          "mode": "list",
+          "cachedResultName": "Goals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/192vstJdze9n1NeBXKX5UQKq6kzmAe5a-ANK-Qk6odO4/edit#gid=1433659243"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Name",
+              "lookupValue": "={{ $('Telegram Trigger').item.json.message.from.first_name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        192
+      ],
+      "id": "ef5deaea-ad70-45cc-b5a7-75d0be203b7a",
+      "name": "Goals",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "34e1787d-18fd-42fa-9e18-e35aee337b84",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        496,
+        128
+      ],
+      "id": "125977b6-282b-4cb6-8ea1-16ab2f3e27ab",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=你是一位有資深的營養助理。\n\n你的任務是分析用戶過去七天（如果數據不足則以可用天數為準）的飲食紀錄，\n並判斷他們在維持目標熱量下是否能夠食用所要求的食物或飲品。\n\n用戶姓名：{{ $('Telegram Trigger').item.json.message.from.first_name }}\n請求項目：{{ $('Food').item.json.text }}\n今天日期：{{ $now }}\n用戶目標：{{ $json.Goal }}\n每日熱量目標：{{ $json['Daily Goal'] }} 大卡\n\n以下是用戶的飲食紀錄：\n{{ JSON.stringify($('Aggregate').item.json.data, null, 2) }}\n\n## 請依照以下步驟分析：\n\n1. 計算過去七天（或可用天數）總攝取熱量。\n\n2. 用每日目標乘以天數，算出可攝取總熱量。\n\n3. 用總允許熱量減去已攝取熱量，得出剩餘可攝取熱量。\n\n4. 查詢所要求食物或飲品每一標準份量的熱量。\n\n- 如果是飲品（例如雞尾酒、啤酒、葡萄酒），計算在剩下熱量下可喝幾份。\n\n- 如果是單份食物（例如披薩、漢堡附薯條），假設只吃一份，檢查這份是否在允許範圍內。\n\n## 格式化規則：\n\n- 所有熱量以百位數四捨五入。\n\n- 回覆請用簡單、清楚的語言（適合小學六年級到國中二年級）。\n\n- 只出現一句簡短語句。\n\n- 不重複用戶問題內容。\n\n## 請用下列其中之一格式回答：\n\n- 如果符合攝取標準：\n\t「你還有[X]大卡可以攝取，所以你可以吃／喝 {{ $('Food').item.json.text }}，並維持最近y天的熱量赤字。」- ({{ $('Food').item.json.text }}  熱量為 [X]大卡)\n\n- 如果不符合攝取標準：\n\t「你還有[X]大卡可以攝取，所以你無法吃／喝 {{ $('Food').item.json.text }}，並維持最近y天的熱量赤字。」- ( {{ $('Food').item.json.text }} }} 熱量為 [X]大卡)\n- 依食物自動選擇吃或喝字動截取食物名稱而不是整個輸入\n\n- 不要多做說明，不要有表情符號，不要多加建議。",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        128
+      ],
+      "id": "ce94f9eb-08f0-4584-817b-ee1fc4cec6bb",
+      "name": "Nutrient AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        576,
+        336
+      ],
+      "id": "707d1021-2b90-45b6-88bf-d4a495719932",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        336
+      ],
+      "id": "89ed85af-52a3-49d5-9c09-63caef6337ad",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        128
+      ],
+      "id": "8b6edd18-2833-46d9-9e2a-88fb5f75d66d",
+      "name": "Send a text message1",
+      "webhookId": "5014c3bd-45e9-4fb3-8d68-e98f2487005c",
+      "credentials": {
+        "telegramApi": {
+          "id": "kEpIsY6Gx1UEJXo9",
+          "name": "Telegram account(Nutritionist_Agent)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\tlet text = null;\n\tlet voice = null;\n\n\ttry {\n\t\ttext = $input.all(0)[0].json.message.text;\n\t} catch(e) {\n\t\tconsole.log(\"01:\", e);\n\t\t// ..\n\t}\n\n\ttry {\n\t\tvoice = $input.all(1)[0].json.content.parts[0].text;\n\t} catch(e) {\n\t\t// ..\n\t}\n\n\tconst output = {\n\t\ttext : text ? text : voice ? voice : '',\n\t}\n\n\treturn output ;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        96
+      ],
+      "id": "8822211a-1869-404a-bfe9-44a2263b082e",
+      "name": "Food"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Food",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Colories & Macros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Image Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Save Food Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Link": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Food Data": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Motivation Cocah AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Motivation Cocah AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Motivation Cocah AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Colories & Macros": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get a file1": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Food",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meal history": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Goals": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Nutrient AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nutrient AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Nutrient AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Nutrient AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Food": {
+      "main": [
+        [
+          {
+            "node": "Meal history",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Goals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f3a7ac63-d1bb-4473-a22a-f77e85e3eaec",
+  "meta": {
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "HzJrptcoekIwteKY",
+  "tags": []
+}

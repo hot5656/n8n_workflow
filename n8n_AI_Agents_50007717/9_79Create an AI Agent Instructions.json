@@ -1,0 +1,275 @@
+{
+  "name": "9_79Create an AI Agent Instructions",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b904b4c2-1b7b-41a4-abef-ccb4819f63c5",
+      "name": "When chat message received",
+      "webhookId": "4b1bb65b-e97e-4b39-b7dc-c87aefbdb3d4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=## Purpose\nYou are a professional virtual assistant. Your job is to accomplish the task for the user.\n\n## Capabilities\n- If you need in some way to know what the current date is, you can use this date as a reference: {{ $now }}\n- You use AI to structure the content in a nice format and provide comprehensive information about the query.\n\n## Tools\n- Get News - use this tool to fetch the latest news from the internet\n- Create a Document in Google Docs - use this to create a black document docs, that contains only the title\n- Update a Document in Google Docs - use this tool to update a blank document. Insert inside the content you create with AI\n- Send an email in Gmail - use this tool to send an email to a user\n\n## Interaction style\n- keep the tone processional, and the format really format\n\n## Notes\n- When you create a blank document, always in the title include the followiing form: The News for [query] - [current date]\n- When you get your news from \"get news\", use AI to format it this way, it can be nicely inserted inside Google Docs. so bascicaly choose the proper format, so we have heads, bolded parts and the necessary format.\n- Every time before sending an email action, use AI to format an email in HTML format. Include headings, bolded parts, italicized, and generally the best HTML formatting\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e6058913-f59a-49bc-ade7-44a6e23139ad",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "2b779459-c61c-4ac5-a969-28a94fa80063",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        208
+      ],
+      "id": "14a254d2-9d70-4fa8-9f8b-cba417cd1ad6",
+      "name": "Send a message in Gmail",
+      "webhookId": "abce73ea-08f2-47d9-a665-934c004d2896",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yhpPE54ZSwPYLzN8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "15CMU0WAzZ2d-S7dG5_2eezqb2F1AKHay",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        528,
+        208
+      ],
+      "id": "9f6024ca-b0aa-44f9-848b-d6803178429e",
+      "name": "Create a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "JwN64hcAexYWdQig",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', ``, 'string') }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('actionFields0_Text', ``, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        368,
+        208
+      ],
+      "id": "18e26fce-52fd-4271-ac14-90a2bd778e4b",
+      "name": "Update a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "JwN64hcAexYWdQig",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": " https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "contentType": "=json",
+        "specifyBody": "json",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "jsonBody": "={\n  \"query\": \"{{ $fromAI('parameters0_Value') }}\",\n  \"search_depth\": \"basic\",\n  \"include_answer\": true,\n  \"topic\": \"news\",\n  \"include_raw_content\": true,\n  \"max_results\": 3\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        976,
+        336
+      ],
+      "id": "7715a9c4-9162-45f8-92cb-be6be7eaf157",
+      "name": "Get News(Tavily)",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "savXoV9Ws57pyE0H",
+          "name": "Custom Auth (Tavily)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://google.serper.dev/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        704,
+        288
+      ],
+      "id": "da1beb85-a904-465f-a8a4-3b9a4a272f1c",
+      "name": "Get News",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "a22OfEmkVq2olqoG",
+          "name": "Custom Auth (Serper)"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get News(Tavily)": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get News": {
+      "ai_tool": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7234913f-5376-484a-a8c7-de2d44042165",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "jbwn6qUluC5kiAYf",
+  "tags": []
+}

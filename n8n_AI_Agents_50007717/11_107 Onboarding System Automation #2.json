@@ -1,0 +1,341 @@
+{
+  "name": "11_107 Onboarding System Automation #2",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Onboarding System",
+        "formDescription": "Please fulfill all of the fields",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "name",
+              "placeholder": "Enter Your Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "placeholder": "Please Enter Your Email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company Industry",
+              "placeholder": "e.g. Finances, Health Care",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What do you want to achieve with us in 5 months",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -480,
+        -32
+      ],
+      "id": "1851ec89-99a0-4ab2-9817-e6b53cfa9ebf",
+      "name": "On form submission",
+      "webhookId": "3229df4c-d0be-4c8c-b7d3-5ed7ca7c44de"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "deea869a-e679-4c8e-ae56-46a2262a0e93",
+              "name": "mail",
+              "value": "={{ JSON.parse( $json.content.parts[0].text.replaceAll('`','').replaceAll('json', '')) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        -176
+      ],
+      "id": "f2ba0c60-bfcb-4f4c-b606-7eb0224014bf",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.mail.Email }}",
+        "subject": "={{ $json.mail.Subject }}",
+        "emailType": "text",
+        "message": "={{ $json.mail.Body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        592,
+        -176
+      ],
+      "id": "76bb79e4-7724-4a43-9fbb-6c2e477218b6",
+      "name": "Send a message",
+      "webhookId": "b174d226-8dcb-4069-8caa-2c9464e720c2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yhpPE54ZSwPYLzN8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "deea869a-e679-4c8e-ae56-46a2262a0e93",
+              "name": "profile",
+              "value": "={{ JSON.parse( $json.content.parts[0].text.replaceAll('`','').replaceAll('json', '')) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        48
+      ],
+      "id": "739e7fe0-5f2c-4f3f-bbd3-c8695e54af89",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1JwjyiX58r5hfpZ4LJkE4fy5f6wDGjVjaK1aAoyyLo28",
+          "mode": "list",
+          "cachedResultName": "Client's Onboarding",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JwjyiX58r5hfpZ4LJkE4fy5f6wDGjVjaK1aAoyyLo28/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "工作表1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JwjyiX58r5hfpZ4LJkE4fy5f6wDGjVjaK1aAoyyLo28/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.profile.Name }}",
+            "Email": "={{ $json.profile.Email }}",
+            "Summary": "={{ $json.profile.Summary }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        48
+      ],
+      "id": "7234a75e-749a-4a3c-9797-5d0c300eea3e",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Can you generate a warm and professional welcome email for a new client based on the information provided?\nThe message should be friendly, brief, and personalized—while still sounding professional.\nIt should reflect the client’s industry and their goals for our collaboration. Below is the client’s information:\nName: {{ $json.name }}\nEmail: {{ $json.Email }}\nCompany Industry: {{ $json['Company Industry'] }}\nGoals for the Partnership: {{ $json['What do you want to achieve with us in 5 months'] }}\nMake sure to always end the email with the following sign-off:\nBest regards,\nBob Bob\nVP of Internal Relations\nABC Corp\nDo not use placeholders like [Your Name] or\n[Your Contact Information] under any circumstances, even if some information is missing.\nReturn the result in 3 separate fields:\nSubject: The email’s subject line\nBody: The main email content\nEmail: {{ $json.Email }}\n\nThe output just include 3 fields for jason object: Subject,Body,Email"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -176
+      ],
+      "id": "4f1e54bc-7b25-42c2-9857-430318b9fe1c",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Use the client details below to generate a clear summary of their profile. Here is the information provided:\nName:{{ $json.name }}\nCompany Industry:{{ $json[\"Company Industry\"] }}\nGoals with Us: {{ $json[\"What do you want to achieve with us in 5 months\"] }}\nReturn the following fields separately:\nName:{{ $json.name }}\nEmail:{{ $json.Email }}\nSummary: A concise overview of the client based on the information provided above\nThe output just include 3 fields for jason object: Name,Emai,Summary"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        48
+      ],
+      "id": "03b86bc4-8136-409e-a711-6ae694886f7a",
+      "name": "Message a model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "name": "Robert kao",
+          "Email": "kyp001@yahoo.com.tw",
+          "Company Industry": "Real Esltates",
+          "What do you want to achieve with us in 5 months": "I would liked to increase my revenue by 300%",
+          "submittedAt": "2025-09-28T16:41:10.202+08:00",
+          "formMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "27a627cd-ebfb-4d9a-98a1-178f299a0386",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "VgMPicrB436hZ6HE",
+  "tags": []
+}

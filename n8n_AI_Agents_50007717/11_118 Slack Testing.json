@@ -1,0 +1,143 @@
+{
+  "name": "11_118 Slack Testing",
+  "nodes": [
+    {
+      "parameters": {
+        "trigger": [
+          "any_event"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C09RNHC0RBM",
+          "mode": "list",
+          "cachedResultName": "n8n_discuss2"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        0
+      ],
+      "id": "307b7c31-cfa4-477c-89ef-397e173e8004",
+      "name": "Slack Trigger",
+      "webhookId": "00bcd4ff-6ad5-41e3-b011-3c753ae88854",
+      "credentials": {
+        "slackApi": {
+          "id": "kCS6sw8SKOdv9m4W",
+          "name": "Slack Access Token(Testing2)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09RNHC0RBM",
+          "mode": "list",
+          "cachedResultName": "n8n_discuss2"
+        },
+        "text": "={{ $json.output }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "60f161e2-1789-4cf9-8daf-8d5a3538943b",
+      "name": "Send a message",
+      "webhookId": "15f30836-5cc2-4f69-ade0-f8a109c07639",
+      "credentials": {
+        "slackApi": {
+          "id": "kCS6sw8SKOdv9m4W",
+          "name": "Slack Access Token(Testing2)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.blocks[0].elements[0].elements[1].text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "34297482-617c-40d1-a2bf-766f846e54c5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        224
+      ],
+      "id": "141f7cd6-fdbb-4960-97cf-b4940b7e8bdd",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "46159f0d-28f0-4a16-bc10-17f669b21bee",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "77h8rsp7YaczEykS",
+  "tags": []
+}

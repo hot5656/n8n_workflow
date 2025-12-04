@@ -1,0 +1,230 @@
+{
+  "name": "7_56_Connect Perplexity",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Smart Perplexity AI Agent\n",
+        "height": 608,
+        "width": 1056
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -768,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "a2cbf6c7-c693-494d-bed6-c8f69613ea41",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Perplexity Node\n",
+        "height": 592,
+        "width": 1008
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        336,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "1062c7c2-735e-4dc3-a3d2-4de2bc3f3bfb",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Perplexity Node(HTTP Request)\n",
+        "height": 464,
+        "width": 704
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -768,
+        480
+      ],
+      "typeVersion": 1,
+      "id": "2adf8752-3051-493c-ac07-6d5e14c05f0a",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        80
+      ],
+      "id": "a99e4070-940b-4ed1-bc23-afa08c2f70ad",
+      "name": "When chat message received",
+      "webhookId": "9cf431aa-1355-45fb-b56a-4a4cb6535eb5"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Tool  \"Message a model in Perplexity\"　supports searching internal information"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -512,
+        16
+      ],
+      "id": "6b942ccc-1da6-4ae5-972c-8bcb137e48d5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        224
+      ],
+      "id": "52a9861d-818f-44ad-99f7-bf0c712078c4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nQoBPeMbCnAgq5h6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "messages": {
+          "message": [
+            {
+              "content": "={{ $json.action }}"
+            }
+          ]
+        },
+        "options": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.perplexity",
+      "typeVersion": 1,
+      "position": [
+        752,
+        80
+      ],
+      "id": "e54f917e-d538-4806-98e4-fc9d2b409ce0",
+      "name": "Message a model",
+      "credentials": {
+        "perplexityApi": {
+          "id": "q4R7So2YUcMbMFwp",
+          "name": "Perplexity account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.perplexity.ai/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"sonar\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Be precise and concise.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.chatInput }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -352,
+        592
+      ],
+      "id": "5871bf6b-f215-4869-a845-c35cb4b94d23",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "VmjLjCNokUWn4XYd",
+          "name": "Bearer Auth (Perplxity)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "messages": {
+          "message": [
+            {
+              "content": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('message0_Text', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.perplexityTool",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        224
+      ],
+      "id": "d6eaa05f-eb95-4f01-9a71-50b02f652227",
+      "name": "Message a model in Perplexity",
+      "credentials": {
+        "perplexityApi": {
+          "id": "q4R7So2YUcMbMFwp",
+          "name": "Perplexity account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        []
+      ]
+    },
+    "Message a model in Perplexity": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f8060ee9-a0df-44fe-8724-37b2275bb3e3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "EPNPQdAlGeS1xOYF",
+  "tags": []
+}

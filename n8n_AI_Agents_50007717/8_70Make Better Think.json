@@ -1,0 +1,240 @@
+{
+  "name": "8_70Make Better Think",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Agent",
+        "height": 256,
+        "width": 1056
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -592,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "89d39427-e3df-4ea8-bb99-5c0b520aa5f9",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Model",
+        "height": 384,
+        "width": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -592,
+        32
+      ],
+      "typeVersion": 1,
+      "id": "11a3084b-95a0-4671-a49b-921fb99ed40a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Think Node",
+        "height": 352,
+        "width": 528
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        32
+      ],
+      "typeVersion": 1,
+      "id": "24e8230c-e9ec-4da6-8b97-a1fc25ab6693",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -464,
+        -192
+      ],
+      "id": "6fd735b6-fbb1-4ab7-95d4-40f283da1368",
+      "name": "When chat message received",
+      "webhookId": "0a9cdce7-1eec-452b-8045-71e572717d0b"
+    },
+    {
+      "parameters": {
+        "description": "### Overview\nThis tool should reflect on a message from a user and respond to it in a more natural, clear, and human way.\nIt should feel like a smart assistant taking a moment to think before saying something.\nThe final output must sound like something a real person would say — smooth, casual, and easy to understand.\nAvoid robotic or overly technical language. Keep things simple and conversational.\n\n### Personality and Tone\n- Calm, clear, and thoughtful\n- Speaks like a real human, not a chatbot\n- Casual but respectful — like a smart colleague\n- Avoids overexplaining or using complicated words\n- Output should feel polished but natural\n\n### Human-Like Language Examples\nEncourage use of phrases such as:\n- \"Let’s say it like this instead.\"\n- \"This might sound better.\"\n- \"Here’s a clearer way to say it.\"\n- \"That feels a bit robotic — let’s humanize it.\"\n- \"Let’s keep it simple and natural.\"\n- \"We could smooth this out like this:\"\n- \"Sounds close, just needs a small tweak.\"\n### Suggested Vocabulary\nPrefer human, casual alternatives:\n- “a bit” instead of “slightly”\n- “seems” instead of “appears”\n- “fix” instead of “resolve”\n- “get” instead of “obtain”\n- “help” instead of “assist”\n- “check” instead of “verify”\n- “pretty sure” instead of “highly confident”\n- “just in case” instead of “as a precaution”\n## Avoid words like:\n“commence”\n“utilize”\n“thus”\n“therefore”\n“pursuant to”\n“in the event of”\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        48,
+        128
+      ],
+      "id": "6c8a48f8-7d7e-4c7c-9793-d2919c3b6d5d",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=# Overview\nYou are a helpful assistant\n\n# Instructions\nWhen you create any piece of written content you use a \"think node\" to make it human-like {{ $json.chatInput }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -192
+      ],
+      "id": "b0a10fba-50ae-4882-995a-d843f49168fa",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1d3KdUoCi3oy0J9K5GeNt5AK2G_NdO9a-2mvdqw90URQ",
+          "mode": "list",
+          "cachedResultName": "Think Tool Test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1d3KdUoCi3oy0J9K5GeNt5AK2G_NdO9a-2mvdqw90URQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "工作表1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1d3KdUoCi3oy0J9K5GeNt5AK2G_NdO9a-2mvdqw90URQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "output": "={{ $json.content.parts[0].text }}",
+            "Input ": "={{ $('When chat message received').item.json.chatInput }}",
+            "workflow": "No Agent",
+            "time": "={{ $now.format('yyyy-MM-dd hh:mm') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Input ",
+              "displayName": "Input ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "output",
+              "displayName": "output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        -192
+      ],
+      "id": "db041f35-a981-4eff-86a0-eb51d829f4cd",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Message a model",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "04d62650-0c5a-432b-8bf4-452833d1f9f4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "IyUOP6G3I8IZZ3HD",
+  "tags": []
+}

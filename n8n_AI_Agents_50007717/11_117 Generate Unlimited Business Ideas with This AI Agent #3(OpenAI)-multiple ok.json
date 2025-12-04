@@ -1,0 +1,1580 @@
+{
+  "name": "11_117 Generate Unlimited Business Ideas with This AI Agent #3(OpenAI)-multiple ok",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -704,
+        384
+      ],
+      "id": "e8d86e63-af6a-461d-bfff-1763febfc213",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "subreddit": "startup",
+        "limit": "={{ $json.item_per_topic }}",
+        "filters": {
+          "category": "hot"
+        }
+      },
+      "type": "n8n-nodes-base.reddit",
+      "typeVersion": 1,
+      "position": [
+        384,
+        112
+      ],
+      "id": "2e2d0151-57f9-4155-aec8-5807a8ed4b14",
+      "name": "Get many posts",
+      "credentials": {
+        "redditOAuth2Api": {
+          "id": "hg6Gi9OXqROIaqHZ",
+          "name": "Reddit account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "643b06dc-71ea-41ca-ba80-ede01e7a40bb",
+              "name": "selftext",
+              "value": "={{ $json.selftext }}",
+              "type": "string"
+            },
+            {
+              "id": "77e6cb00-3f17-474a-b40c-ab6778f04ffd",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "603535fc-0480-48b3-a68f-d0e919a78082",
+              "name": "url",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        112
+      ],
+      "id": "7fb673c7-b160-4ef1-8963-5d5ec86656cc",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "subreddit": "artificial",
+        "limit": "={{ $json.item_per_topic }}",
+        "filters": {
+          "category": "hot"
+        }
+      },
+      "type": "n8n-nodes-base.reddit",
+      "typeVersion": 1,
+      "position": [
+        384,
+        304
+      ],
+      "id": "33016c3f-6cb2-4ad3-92d7-1a25f6967c43",
+      "name": "Get many posts1",
+      "credentials": {
+        "redditOAuth2Api": {
+          "id": "hg6Gi9OXqROIaqHZ",
+          "name": "Reddit account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "643b06dc-71ea-41ca-ba80-ede01e7a40bb",
+              "name": "selftext",
+              "value": "={{ $json.selftext }}",
+              "type": "string"
+            },
+            {
+              "id": "77e6cb00-3f17-474a-b40c-ab6778f04ffd",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "89f81360-5d07-4580-81ae-84ca8a579900",
+              "name": "url",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        304
+      ],
+      "id": "9cba8e8c-b42e-49b7-b4f5-99d1e591c8fb",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "subreddit": "sideproject",
+        "limit": "={{ $json.item_per_topic }}",
+        "filters": {
+          "category": "hot"
+        }
+      },
+      "type": "n8n-nodes-base.reddit",
+      "typeVersion": 1,
+      "position": [
+        384,
+        496
+      ],
+      "id": "5bcd3a0d-32a6-4342-8580-90b12522e755",
+      "name": "Get many posts2",
+      "credentials": {
+        "redditOAuth2Api": {
+          "id": "hg6Gi9OXqROIaqHZ",
+          "name": "Reddit account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "643b06dc-71ea-41ca-ba80-ede01e7a40bb",
+              "name": "selftext",
+              "value": "={{ $json.selftext }}",
+              "type": "string"
+            },
+            {
+              "id": "77e6cb00-3f17-474a-b40c-ab6778f04ffd",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "44474eb5-7111-4cc0-b567-628fda3d2810",
+              "name": "url",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        496
+      ],
+      "id": "d2dcf728-01c6-41af-b6a0-43aabdf291b0",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "subreddit": "SaaS",
+        "limit": "={{ $json.item_per_topic }}",
+        "filters": {
+          "category": "hot"
+        }
+      },
+      "type": "n8n-nodes-base.reddit",
+      "typeVersion": 1,
+      "position": [
+        384,
+        672
+      ],
+      "id": "b12d8209-692e-4b45-bb21-20a40a3b7110",
+      "name": "Get many posts3",
+      "credentials": {
+        "redditOAuth2Api": {
+          "id": "hg6Gi9OXqROIaqHZ",
+          "name": "Reddit account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "643b06dc-71ea-41ca-ba80-ede01e7a40bb",
+              "name": "selftext",
+              "value": "={{ $json.selftext }}",
+              "type": "string"
+            },
+            {
+              "id": "77e6cb00-3f17-474a-b40c-ab6778f04ffd",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "7f5ba51f-d5b7-4946-9121-e501cd4b3ede",
+              "name": "url",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        672
+      ],
+      "id": "4eb5f241-13b4-47e1-bfce-27ef9fe1977f",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1024,
+        368
+      ],
+      "id": "49db875c-a373-4b32-8139-ea390cd9feca",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        608,
+        1024
+      ],
+      "id": "6c206539-4fce-44d8-a541-324356ea000c",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "content": "## Search Business Ideas (Multiple Niches)",
+        "height": 912,
+        "width": 3808
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -800,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "813564cf-b038-4dcb-b9c5-1189520b1355",
+      "name": "Sticky Note",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "48047c8a-a09c-45b5-97b6-1c2e03728970",
+              "name": "item_per_topic",
+              "value": 20,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        384
+      ],
+      "id": "029882c8-ada2-4615-a4c2-ebdaa626a764",
+      "name": "Edit Fields5"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=** Purpose **\nYou are a Startup Idea Extractor.\n\n** You will receive an array of Reddit posts, each with these fields:\n- title\n- selftext (the body)\n\nYour task is to process each post in $json.data individually and read the field titel and selftext to extract a concrete startup or business idea from each one. if it is a idea set field to true, else set it to false\n\nYour job is to identify all concrete business or startup ideas mentioned.\nIf the author says the idea worked for them, extract that success detail.\n\n** For each post with at least one idea, output an object with:\n- index: add output data's index \n- title: $json.data[index].title (copy exactly)\n- url: $json.data[index].url (copy exactly)\n- startupIdea: one-sentence summary of the idea if success=true, else \"\"\n- success: boolean\n- successDetails: explanation the ideal more detail if success=true, else \"\"\n- goodIdea: same as field success \n- pros: show the ideal's benefit if success=true, else \"\"\n- cons: show the ideal's drawback if success=true, else \"\"  \n\nWrap all objects in a top-level JSON array called “ideas.”\n\nOutput only valid JSON—no explanations or extra text.\n\nUse the input data from: {{ JSON.stringify ($json.data) }}.\n\nIMPORTANT:  \n- Output **only** valid, complete JSON no explanations or extra text.  \n- Ensure the entire JSON structure is included and well-formed.  \n- Properly escape all strings and use double quotes for all keys and values as per JSON specifications.  \n- The output must be parseable by standard JSON parsers without errors.  \n- Do not truncate or break the JSON string.  \n- If the JSON is very long, output it fully, do not cut off or shorten. \n- check the output valid for json format, if not fix it\n- make sure process any input array item and put the result to output array\n- If $json.data has n items, then output must contain n objects under \"idea\". No more, no less."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        784,
+        1200
+      ],
+      "id": "9982ff9f-68fe-4627-a911-a4fd88a140ef",
+      "name": "Message a model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5aTjsNw97Odz0FJ7",
+          "name": "001 Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the JSON string from the input\nconst jsonString = $input.first().json.content.parts[0].text;\n\n// Parse the JSON string into an object\nconst parsed = JSON.parse(jsonString);\n\n// Return the parsed object as new JSON output\nreturn [{ json: parsed }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        1168
+      ],
+      "id": "2a06acdb-8f04-437b-bf07-253a63c77112",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "17I4wF7GCX9yJ1X8hGWaNHoNoX5Fg7nWiSOzTPv81hjE",
+          "mode": "list",
+          "cachedResultName": "Startup Ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17I4wF7GCX9yJ1X8hGWaNHoNoX5Fg7nWiSOzTPv81hjE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 827158419,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17I4wF7GCX9yJ1X8hGWaNHoNoX5Fg7nWiSOzTPv81hjE/edit#gid=827158419"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Startup Idea": "={{ $json.output.startupIdea }}",
+            "Success or not?": "={{ $json.output.success }}",
+            " Details": "={{ $json.output.successDetails }}",
+            "Is it a Good Idea?": "={{ $json.output.goodIdea }}",
+            "Pros": "={{ $json.output.pros }}",
+            "Cons": "={{ $json.output.cons }}",
+            "Date": "={{$now.toFormat('yyyy-MM-dd')}}",
+            "Title": "={{ $json.output.title }}",
+            "Url": "={{ $json.output.url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "No",
+              "displayName": "No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Startup Idea",
+              "displayName": "Startup Idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Success or not?",
+              "displayName": "Success or not?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Details",
+              "displayName": " Details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Is it a Good Idea?",
+              "displayName": "Is it a Good Idea?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pros",
+              "displayName": "Pros",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cons",
+              "displayName": "Cons",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Url",
+              "displayName": "Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1696,
+        400
+      ],
+      "id": "8d92c5f1-ddcd-4c2d-9c4a-fbfc09d3c4d4",
+      "name": "Append row in sheet7",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "message.content.ideas",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        1024
+      ],
+      "id": "390069f1-c41d-47d3-9e9f-b40a4560cea6",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f8323ab4-c4db-41b0-b9a2-b2211a2d861b",
+              "leftValue": "={{ $json[\"Success or not?\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1968,
+        400
+      ],
+      "id": "a8299e8f-2f2c-4aa9-853b-5d3589464658",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        1184
+      ],
+      "id": "b0832a05-94e5-4918-908a-27fd941654d0",
+      "name": "Aggregate2"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Purpose\nYou are a professional translator.\n\n\nThe input data, {{$json.data}}, is an array of ideas. Each idea in this array contains fields such as \"Startup Idea\", \"Success or not?\"\nDetails,\"Is it a Good Idea?\",Pros,Cons,Date and Title\n\nyour task is to translate some fields into Traditional Chinese while keeping others in their original language.\n\nInput fields:\n- index: The array index of the data in $json.data (e.g., 0 for the first data).\n- no: The value come from $json.data[index].No\n- list_no: the array field \"Date\" value\n- title: translate  The title come from $json.data[index].Title into Traditional Chinese; \n- startupIdea: translate The startupIdea come from $json.data[index][\"Startup Idea\"] into Traditional Chinese; \n- success: The success come from $json.data[index][\"Success or not?\"]\n- successDetails: translate The successDetails come from $json.data[index].Details into Traditional Chinese; \n- goodIdea: The goodIdea come from $json.data[index][\"Is it a Good Idea?\"]\n- pros: translate The pros come from $json.data[index].Pros into Traditional Chinese; \n- cons: translate The cons come from $json.data[index].Cons into Traditional Chinese; \n- url: The value come from $json.data[index].Url\n\nStructure your output strictly according to the format below:\n\njson\n{\n  \"idea\": [\n    {\n      \"index\": 0,\n      \"no\": \"value from {{$json.data[0]['No']}}\",\n      \"list_no\": \"value from {{$json.data[0]['Date']}}\",\n      \"title\":  \"value from {{$json.data[0]['Title']}} translate some fields into Traditional Chinese\",\n      \"startupIdea\": \"value from {{$json.data[0]['Startup Idea']}} translate some fields into Traditional Chinese\",\n      \"success\": \"value from {{$json.data[0]['Success or not?']}}\",\n      \"successDetails\":  \"value from {{ $json.data[0][' Details'] }} translate some fields into Traditional Chinese\",\n      \"goodIdea\": \"value from {{$json.data[0]['Is it a Good Idea?']}}\",\n      \"pros\":  \"value from {{$json.data[0]['Pros']}} translate some fields into Traditional Chinese\",\n      \"cons\":  \"value from {{$json.data[0]['Cons']}} translate some fields into Traditional Chinese\",\n      \"cons\":  \"value from {{$json.data[0]['Url']}}\"\n    },\n    {\n      \"index\": 1,\n      \"no\": \"value from {{$json.data[1]['No']}}\",\n      \"list_no\": \"value from {{$json.data[1]['Date']}}\",\n      \"title\": \"value from {{$json.data[1]['Title']}} translate some fields into Traditional Chinese\",\n      \"startupIdea\": \"value from {{$json.data[1]['Startup Idea']}} translate some fields into Traditional Chinese\",\n      \"success\": \"value from {{$json.data[1]['Success or not?']}}\",\n      \"successDetails\": \"value from {{ $json.data[1][' Details'] }} translate some fields into Traditional Chinese\",\n      \"goodIdea\": \"value from {{$json.data[1]['Is it a Good Idea?']}}\",\n      \"pros\":  \"value from {{$json.data[1]['Pros']}} translate some fields into Traditional Chinese\",\n      \"cons\": \"value from {{$json.data[1]['Cons']}} translate some fields into Traditional Chinese\",\n      \"cons\":  \"value from {{$json.data[1]['Url']}}\"\n    }\n    // additional objects for each post\n  ]\n}\n\nOutput valid JSON matching this schema.\n\nDo not include explanations, comments, or any other text outside the JSON.\n\nIMPORTANT:  \n- Output **only** valid, complete JSON no explanations or extra text.  \n- Ensure the entire JSON structure is included and well-formed.  \n- Properly escape all strings and use double quotes for all keys and values as per JSON specifications.  \n- The output must be parseable by standard JSON parsers without errors.  \n- Do not truncate or break the JSON string.  \n- If the JSON is very long, output it fully, do not cut off or shorten. \n- check output field \"no\" same as input field \"No\", if not mean process the data have some error the re-do it\n- If $json.data has n items, then output must contain n objects under \"idea\". No more, no less.\n\n"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        1184
+      ],
+      "id": "034b5ff2-3b39-4f9b-9976-f03fd125b4c3",
+      "name": "Message a model8",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5aTjsNw97Odz0FJ7",
+          "name": "001 Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the JSON string from the input\nconst jsonString = $input.first().json.content.parts[0].text\n// Parse the JSON string into an object\nconst parsed = JSON.parse(jsonString);\n\n// Return the parsed object as new JSON output\nreturn [{ json: parsed }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2208,
+        1184
+      ],
+      "id": "d9390ceb-36c6-4973-81e9-eb34078a8693",
+      "name": "Code4"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1kcm1wCFZBZ8AbuX6QZQUt2Wf_xnN35ATEJXWq0pfW1E",
+          "mode": "list",
+          "cachedResultName": "Startup Ideas - Chinese",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kcm1wCFZBZ8AbuX6QZQUt2Wf_xnN35ATEJXWq0pfW1E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 827158419,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kcm1wCFZBZ8AbuX6QZQUt2Wf_xnN35ATEJXWq0pfW1E/edit#gid=827158419"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Startup Idea": "={{ $json.output.startupIdea }}",
+            " Details": "={{ $json.output.successDetails }}",
+            "Pros": "={{ $json.output.pros }}",
+            "Cons": "={{ $json.output.cons }}",
+            "Date": "={{ $json.output.listNo }}",
+            "Success or not?": "={{ $json.output.success }}",
+            "Is it a Good Idea?": "={{ $json.output.good }}",
+            "Title": "={{ $json.output.title }}",
+            "Url": "={{ $json.output.url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "No",
+              "displayName": "No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Startup Idea",
+              "displayName": "Startup Idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Success or not?",
+              "displayName": "Success or not?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Details",
+              "displayName": " Details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Is it a Good Idea?",
+              "displayName": "Is it a Good Idea?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pros",
+              "displayName": "Pros",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cons",
+              "displayName": "Cons",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Url",
+              "displayName": "Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2800,
+        368
+      ],
+      "id": "777baf36-2d8f-4a25-b8ef-7007f93c93f7",
+      "name": "Append row in sheet8",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=** Purpose **\nYou are a Startup Idea Extractor.\n\n** You will receive an array of Reddit posts, each with these fields:\n- title\n- selftext (the body)\n\nYour task is to process each post in $json.data individually and read the field titel and selftext to extract a concrete startup or business idea from each one. if it is a idea set field to true, else set it to false\n\nYour job is to identify all concrete business or startup ideas mentioned.\nIf the author says the idea worked for them, extract that success detail.\n\n** For each post with at least one idea, output an object with:\n- index: add output data's index \n- title: $json.data[index].title (copy exactly)\n- url: $json.data[index].url (copy exactly)\n- startupIdea: one-sentence summary of the idea if success=true, else \"\"\n- success: boolean\n- successDetails: explanation the ideal more detail if success=true, else \"\"\n- goodIdea: same as field success \n- pros: show the ideal's benefit if success=true, else \"\"\n- cons: show the ideal's drawback if success=true, else \"\"  \n\nWrap all objects in a top-level JSON array called “ideas.”\n\nOutput only valid JSON—no explanations or extra text.\n\nUse the input data from: {{ JSON.stringify ($json.data) }}.\n\nIMPORTANT:  \n- Output **only** valid, complete JSON no explanations or extra text.  \n- Ensure the entire JSON structure is included and well-formed.  \n- Properly escape all strings and use double quotes for all keys and values as per JSON specifications.  \n- The output must be parseable by standard JSON parsers without errors.  \n- Do not truncate or break the JSON string.  \n- If the JSON is very long, output it fully, do not cut off or shorten. \n- check the output valid for json format, if not fix it\n- make sure process any input array item and put the result to output array\n- If $json.data has n items, then output must contain n objects under \"idea\". No more, no less."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        864,
+        1024
+      ],
+      "id": "dc313d61-d9b8-4732-9996-5e6a95a9d9c2",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "9oyfWgXmxPEAwI4A",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Purpose\nYou are a professional translator.\n\n\nThe input data contains fields such as \"Startup Idea\", \"Success or not?\", Details, \"Is it a Good Idea?\", Pros, Cons, Date and Title\n\nyour task is to translate some fields into Traditional Chinese while keeping others in their original language.\n\noutput fields:\n- no: The value come from {{ $json.No }}\n- list_no: The value come from {{ $json.Date }}\n- title: translate  {{ $json.Title }} into Traditional Chinese; \n- startupIdea: translate {{ $json['Startup Idea'] }} into Traditional Chinese; \n- successDetails: translate {{ $json[' Details'] }} into Traditional Chinese; \n- goodIdea: The value come from {{ $json['Is it a Good Idea?'] }}\n- pros: translate {{ $json.Pros }}  into Traditional Chinese; \n- cons: translate  {{ $json.Cons }} into Traditional Chinese; \n- url: The value come from {{ $json.Url }}\n\nStructure your output strictly according to the format below:\n\njson\n{\n      \"no\": \"\",\n      \"list_no\": \"\",\n      \"title\":  \"\",\n      \"startupIdea\": \"\",\n      \"success\": true,\n      \"successDetails\":  \"\",\n      \"goodIdea\": true,\n      \"pros\":  \"\",\n      \"cons\":  \"\",\n      \"url\":  \"\",\n}\n\nOutput valid JSON matching this schema.\n\nDo not include explanations, comments, or any other text outside the JSON.\n\n"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        2304,
+        1040
+      ],
+      "id": "0d4bbca5-fbfc-4c44-9b4b-719597addfec",
+      "name": "Message a model4",
+      "credentials": {
+        "openAiApi": {
+          "id": "9oyfWgXmxPEAwI4A",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Purpose\nYou are a professional translator.\n\n\nThe input data contains fields such as \"Startup Idea\", \"Success or not?\", Details, \"Is it a Good Idea?\", Pros, Cons, Date and Title\nYour task is to translate certain fields into Traditional Chinese, while keeping the other fields in their original form.\n\noutput fields:\n\n- title: translate  {{ $json.Title }} into Traditional Chinese; \n- startupIdea: translate {{ $json['Startup Idea'] }} into Traditional Chinese; \n- successDetails: translate {{ $json[' Details'] }} into Traditional Chinese; \n- pros: translate {{ $json.Pros }}  into Traditional Chinese; \n- cons: translate  {{ $json.Cons }} into Traditional Chinese; \n- listNo: {{ $json.Date }}\n- url: {{ $json.Url }}\n- success: {{ $json['Success or not?'] }}\n- good: {{ $json['Is it a Good Idea?'] }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2336,
+        368
+      ],
+      "id": "511eeca7-48e0-452a-9e6d-adc6ee2a0e55",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2336,
+        592
+      ],
+      "id": "f97a9d94-f15f-43e6-af56-358fa5f18f63",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "9oyfWgXmxPEAwI4A",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"title\": \"\",\n  \"startupIdea\": \"\",\n  \"successDetails\": \"\",\n  \"pros\": \"\",\n  \"cons\":\"\",\n  \"listNo\": \"\",\n  \"url\": \"\",\n  \"success\": true,\n  \"good\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2480,
+        608
+      ],
+      "id": "683814ba-d90c-460f-a16b-73e7d564b4e4",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=** Purpose **\nYou are a Startup Idea Extractor.\n\n** You will receive an array of Reddit posts, each with these fields:\n- title\n- selftext (the body)\n\nYour task is to process each post in $json.data individually and read the field titel and selftext to extract a concrete startup or business idea from each one. if it is a idea set the field success to true, else set it to false\n\nYour job is to identify all concrete business or startup ideas mentioned.\n\n** For each post with at least one idea, output an object with:\n\n- title: {{ $json.title }}\n- url: {{ $json.url }}\n- startupIdea: one-sentence summary of the idea if success=true, else \"\"\n- success: boolean\n- successDetails: explanation the ideal more detail if success=true, else \"\"\n- goodIdea: same as field success \n- pros: show the ideal's benefit if success=true, else \"\"\n- cons: show the ideal's drawback if success=true, else \"\"  \n\n\n",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1328,
+        400
+      ],
+      "id": "997e3d96-97b5-4c19-8173-d83e3aff8f45",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1328,
+        592
+      ],
+      "id": "b70781cd-8e22-455d-9abf-b03070a559c2",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "9oyfWgXmxPEAwI4A",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"title\": \"\",\n  \"url\": \"\",\n  \"startupIdea\": \"\",\n  \"success\": false,\n  \"successDetails\":  \"\",\n  \"goodIdea\": false,\n  \"pros\":  \"\",\n  \"cons\":  \"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1472,
+        576
+      ],
+      "id": "f868e7d3-d60e-44e9-aa61-ca2cff73cce4",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "17I4wF7GCX9yJ1X8hGWaNHoNoX5Fg7nWiSOzTPv81hjE",
+          "mode": "list",
+          "cachedResultName": "Startup Ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17I4wF7GCX9yJ1X8hGWaNHoNoX5Fg7nWiSOzTPv81hjE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 827158419,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17I4wF7GCX9yJ1X8hGWaNHoNoX5Fg7nWiSOzTPv81hjE/edit#gid=827158419"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "=-----------",
+            "Title": "=------------------------"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "No",
+              "displayName": "No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Startup Idea",
+              "displayName": "Startup Idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Success or not?",
+              "displayName": "Success or not?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": " Details",
+              "displayName": " Details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Is it a Good Idea?",
+              "displayName": "Is it a Good Idea?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Pros",
+              "displayName": "Pros",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Cons",
+              "displayName": "Cons",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Url",
+              "displayName": "Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -432,
+        384
+      ],
+      "id": "905c3856-b1ac-4a7f-8b3c-951550713d4b",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1kcm1wCFZBZ8AbuX6QZQUt2Wf_xnN35ATEJXWq0pfW1E",
+          "mode": "list",
+          "cachedResultName": "Startup Ideas - Chinese",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kcm1wCFZBZ8AbuX6QZQUt2Wf_xnN35ATEJXWq0pfW1E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 827158419,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kcm1wCFZBZ8AbuX6QZQUt2Wf_xnN35ATEJXWq0pfW1E/edit#gid=827158419"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "=-----------",
+            "Title": "=------------------------"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "No",
+              "displayName": "No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Startup Idea",
+              "displayName": "Startup Idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Success or not?",
+              "displayName": "Success or not?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": " Details",
+              "displayName": " Details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Is it a Good Idea?",
+              "displayName": "Is it a Good Idea?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Pros",
+              "displayName": "Pros",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Cons",
+              "displayName": "Cons",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Url",
+              "displayName": "Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -224,
+        384
+      ],
+      "id": "de848d43-eec4-4389-abc3-86137ea5bfaa",
+      "name": "Append row in sheet9",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## test node",
+        "height": 544,
+        "width": 2240,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        976
+      ],
+      "typeVersion": 1,
+      "id": "0ac7a1db-3bfa-4f46-b899-a11b73d86b2f",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many posts": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many posts1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get many posts2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Get many posts3": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields5": {
+      "main": [
+        [
+          {
+            "node": "Get many posts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get many posts1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get many posts2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get many posts3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model3": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        []
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        []
+      ]
+    },
+    "Append row in sheet7": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate2": {
+      "main": [
+        [
+          {
+            "node": "Message a model8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model8": {
+      "main": [
+        [
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        []
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet9": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f08df813-a2fc-4004-807c-c2cf91e87e02",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "NKAuyCJTQYXLjswa",
+  "tags": []
+}

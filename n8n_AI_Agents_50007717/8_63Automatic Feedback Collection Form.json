@@ -1,0 +1,162 @@
+{
+  "name": "8_63Automatic Feedback Collection Form",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Feedback Form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "What's you name?"
+            },
+            {
+              "fieldLabel": "What's you email?"
+            },
+            {
+              "fieldLabel": "please give us your feedback",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Great"
+                  },
+                  {
+                    "option": "Good"
+                  },
+                  {
+                    "option": "Neutral"
+                  },
+                  {
+                    "option": "Bad"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Please leave a comment"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "000aa236-8610-4e78-bbbe-fb46516f61a2",
+      "name": "On form submission",
+      "webhookId": "69afa669-86d9-4dcd-b4cb-496985878d7b"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1prGrhcVchCcP8kV-aN816OSl6RhAvpLs764QRofFRjk",
+          "mode": "list",
+          "cachedResultName": "Feedback Collection",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1prGrhcVchCcP8kV-aN816OSl6RhAvpLs764QRofFRjk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "工作表1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1prGrhcVchCcP8kV-aN816OSl6RhAvpLs764QRofFRjk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json['What\\'s you name?'] }}",
+            "Email": "={{ $json['What\\'s you email?'] }}",
+            "Feedback": "={{ $json['please give us your feedback'] }}",
+            "Comment": "={{ $json['Please leave a comment'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Feedback",
+              "displayName": "Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Comment",
+              "displayName": "Comment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        272,
+        0
+      ],
+      "id": "47a98c2d-1e21-4c22-a32c-11d54515e99e",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d1133ce9-c232-43ad-9833-acffa1ed8b0c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "TwKS3y0Vf8dlzGIw",
+  "tags": []
+}

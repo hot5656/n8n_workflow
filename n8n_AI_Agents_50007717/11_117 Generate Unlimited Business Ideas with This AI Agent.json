@@ -1,0 +1,1002 @@
+{
+  "name": "11_117 Generate Unlimited Business Ideas with This AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -352,
+        48
+      ],
+      "id": "530163be-2f26-464d-8a71-20c7c434915c",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "subreddit": "startup",
+        "limit": "={{ $json.item_per_topic }}",
+        "filters": {
+          "category": "hot"
+        }
+      },
+      "type": "n8n-nodes-base.reddit",
+      "typeVersion": 1,
+      "position": [
+        288,
+        -224
+      ],
+      "id": "0184de3d-182a-4b4c-94e4-4c2ebf7cc76a",
+      "name": "Get many posts",
+      "credentials": {
+        "redditOAuth2Api": {
+          "id": "hg6Gi9OXqROIaqHZ",
+          "name": "Reddit account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "643b06dc-71ea-41ca-ba80-ede01e7a40bb",
+              "name": "selftext",
+              "value": "={{ $json.selftext }}",
+              "type": "string"
+            },
+            {
+              "id": "77e6cb00-3f17-474a-b40c-ab6778f04ffd",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        496,
+        -224
+      ],
+      "id": "a75b7227-d30f-499c-9591-3ac7dd8d253d",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "subreddit": "artificial",
+        "limit": "={{ $json.item_per_topic }}",
+        "filters": {
+          "category": "hot"
+        }
+      },
+      "type": "n8n-nodes-base.reddit",
+      "typeVersion": 1,
+      "position": [
+        288,
+        -32
+      ],
+      "id": "213076e5-1026-4d54-86df-6b1b26d6366c",
+      "name": "Get many posts1",
+      "credentials": {
+        "redditOAuth2Api": {
+          "id": "hg6Gi9OXqROIaqHZ",
+          "name": "Reddit account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "643b06dc-71ea-41ca-ba80-ede01e7a40bb",
+              "name": "selftext",
+              "value": "={{ $json.selftext }}",
+              "type": "string"
+            },
+            {
+              "id": "77e6cb00-3f17-474a-b40c-ab6778f04ffd",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        -32
+      ],
+      "id": "51c8655d-a8f7-4977-ac38-5d44cf196b6c",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "subreddit": "sideproject",
+        "limit": "={{ $json.item_per_topic }}",
+        "filters": {
+          "category": "hot"
+        }
+      },
+      "type": "n8n-nodes-base.reddit",
+      "typeVersion": 1,
+      "position": [
+        288,
+        160
+      ],
+      "id": "59ab0884-6dc5-40ba-9755-f318b47bbe84",
+      "name": "Get many posts2",
+      "credentials": {
+        "redditOAuth2Api": {
+          "id": "hg6Gi9OXqROIaqHZ",
+          "name": "Reddit account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "643b06dc-71ea-41ca-ba80-ede01e7a40bb",
+              "name": "selftext",
+              "value": "={{ $json.selftext }}",
+              "type": "string"
+            },
+            {
+              "id": "77e6cb00-3f17-474a-b40c-ab6778f04ffd",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        160
+      ],
+      "id": "0e81766a-ba0e-42e4-8983-c26f83f9ba81",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "subreddit": "SaaS",
+        "limit": "={{ $json.item_per_topic }}",
+        "filters": {
+          "category": "hot"
+        }
+      },
+      "type": "n8n-nodes-base.reddit",
+      "typeVersion": 1,
+      "position": [
+        288,
+        336
+      ],
+      "id": "2b04879f-50d8-4045-bf60-75b67057008e",
+      "name": "Get many posts3",
+      "credentials": {
+        "redditOAuth2Api": {
+          "id": "hg6Gi9OXqROIaqHZ",
+          "name": "Reddit account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "643b06dc-71ea-41ca-ba80-ede01e7a40bb",
+              "name": "selftext",
+              "value": "={{ $json.selftext }}",
+              "type": "string"
+            },
+            {
+              "id": "77e6cb00-3f17-474a-b40c-ab6778f04ffd",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        336
+      ],
+      "id": "b66c417c-1a98-46c4-8ad3-deb74bc5df99",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        928,
+        32
+      ],
+      "id": "328f5757-5726-4804-85e9-699e9926f9e6",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        64
+      ],
+      "id": "346e2de4-3213-4d88-bb0c-227a7dd4f1d3",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.ideas",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2288,
+        48
+      ],
+      "id": "99929dec-2852-43ed-9d24-82292480c54a",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "860b5654-900b-4ca1-9bd7-bca952f4222f",
+              "name": "output",
+              "value": "={{ $json.content.parts[0].text.parseJson() }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2064,
+        48
+      ],
+      "id": "df71df87-5ade-4749-9e25-b1d1575921ed",
+      "name": "Edit Fields4"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "17I4wF7GCX9yJ1X8hGWaNHoNoX5Fg7nWiSOzTPv81hjE",
+          "mode": "list",
+          "cachedResultName": "Startup Ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17I4wF7GCX9yJ1X8hGWaNHoNoX5Fg7nWiSOzTPv81hjE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 827158419,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17I4wF7GCX9yJ1X8hGWaNHoNoX5Fg7nWiSOzTPv81hjE/edit#gid=827158419"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Startup Idea": "={{ $json['output.ideas'].startupIdea }}",
+            "Success or not?": "={{ $json['output.ideas'].success }}",
+            " Details": "={{ $json['output.ideas'].successDetails }}",
+            "Is it a Good Idea?": "={{ $json['output.ideas'].goodIdea }}",
+            "Pros": "={{ $json['output.ideas'].pros }}",
+            "Cons": "={{ $json['output.ideas'].cons }}",
+            "Date": "={{$now.toFormat('yyyy-MM-dd')}} - {{ $json[\"output.ideas\"].index }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Startup Idea",
+              "displayName": "Startup Idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Success or not?",
+              "displayName": "Success or not?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Details",
+              "displayName": " Details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Is it a Good Idea?",
+              "displayName": "Is it a Good Idea?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pros",
+              "displayName": "Pros",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cons",
+              "displayName": "Cons",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2496,
+        48
+      ],
+      "id": "841b84c6-fae2-497d-ba01-7e1fda7cdae7",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Get Business Ideas Based on Multiple Niches",
+        "height": 912,
+        "width": 3216
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -448,
+        -368
+      ],
+      "typeVersion": 1,
+      "id": "a10b84f5-cec7-4806-b660-be5e46f32e59",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "formTitle": "Business Ideas",
+        "formDescription": "Provide your information inside",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "subreddit",
+              "placeholder": "artificial",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "keywords",
+              "placeholder": "issues",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        800
+      ],
+      "id": "d6483964-6604-4eab-afac-d76def5afa40",
+      "name": "On form submission",
+      "webhookId": "3ee0dd5e-99cd-4947-992c-e6a42b3b2a26"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=** Purpose **\nYou are a Startup Idea Extractor.\n\n** You will receive an array of Reddit posts, each with these fields:\n- title\n- selftext (the body)\n\nYour job is to identify all concrete business or startup ideas mentioned.\nIf the author says the idea worked for them, extract that success detail.\n\n** For each post with at least one idea, output an object with:\n- index: add output data's index \n- startupIdea: one-sentence summary of the idea\n- success: true if the author says it succeeded (e.g. “I made $10k”, “it grew to 100 users”), otherwise false\n- successDetails: the exact phrase or metric if success=true, otherwise null\n- goodIdea: whether you think it’s a good idea or not, based on your knowledge of market saturation, viability, and size\n- pros: one sentence describing possible benefits\n- cons: one sentence describing possible limitations\n\nWrap all objects in a top-level JSON array called “ideas.”\n\nOutput only valid JSON—no explanations or extra text.\n\nUse the input data from: {{ JSON.stringify ($json.data) }}."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -144
+      ],
+      "id": "96fb9c97-d247-4481-b18c-a4866eeaaa81",
+      "name": "Message a model(English)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=** Purpose **\nYou are a Startup Idea Extractor.\n\n** You will receive an array of Reddit posts, each with these fields:\n- title\n- selftext (the body)\n\nYour job is to identify all concrete business or startup ideas mentioned.\nIf the author says the idea worked for them, extract that success detail.\n\n** For each post with at least one idea, output an object with:\n- index: add output data's index \n- startupIdea: one-sentence summary of the idea\n- success: true if the author says it succeeded (e.g. “I made $10k”, “it grew to 100 users”), otherwise false\n- successDetails: the exact phrase or metric if success=true, otherwise null\n- goodIdea: whether you think it’s a good idea or not, based on your knowledge of market saturation, viability, and size\n- pros: one sentence describing possible benefits\n- cons: one sentence describing possible limitations\n\nWrap all objects in a top-level JSON array called “ideas.”\n\nOutput only valid JSON—no explanations or extra text and  translate to Traditional Chinese. \n\nUse the input data from: {{ JSON.stringify ($json.data) }}."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        64
+      ],
+      "id": "fe166977-7914-4931-953b-70338da9605d",
+      "name": "Message a model(Chinese)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1760,
+        48
+      ],
+      "id": "d0848f3d-1e35-41c0-a5c7-950217148402",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "48047c8a-a09c-45b5-97b6-1c2e03728970",
+              "name": "item_per_topic",
+              "value": 20,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -96,
+        48
+      ],
+      "id": "e80634ed-f1c1-4b16-b075-bd88eb6d9597",
+      "name": "Edit Fields5"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "subreddit": "={{ $json.subreddit }}",
+        "keyword": "={{ $json.keywords }}",
+        "limit": "=50",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.reddit",
+      "typeVersion": 1,
+      "position": [
+        256,
+        800
+      ],
+      "id": "ba5ca903-e419-40a7-a6b7-d980189a092c",
+      "name": "Search for a post",
+      "credentials": {
+        "redditOAuth2Api": {
+          "id": "hg6Gi9OXqROIaqHZ",
+          "name": "Reddit account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "efb4f368-8781-4013-a157-6d64258f157e",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "158fa88d-27fc-40e5-a53b-d198081a54a3",
+              "name": "selftext",
+              "value": "={{ $json.selftext }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        800
+      ],
+      "id": "0ba4d48b-e3d5-4a9d-b71b-2ae687c443cd",
+      "name": "Edit Fields6"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        736,
+        800
+      ],
+      "id": "59c1d8c7-723f-4401-afc9-74366adf1b94",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert at generating innovative business ideas. You will receive a batch of Reddit posts pulled from:\nr/{{ $('On form submission').item.json.subreddit }}\nThese posts match the search: “{{ $('On form submission').item.json.keywords }}”.\nEach post includes a title and a selftext.\n\n** Your job is as follows:\n1. Analyze the content of these posts and identify up to 5 clear and distinct pain points shared by users.\n2. For every pain point, generate 1 to 2 strong business ideas that directly address the issue.\n3. Write an email summarizing the problems and proposed solutions.\n\nOnly return a properly formatted JSON object with the structure below:\n- emailSubject: A subject line like “Business ideas for r/{{ $('On form submission').item.json.subreddit }}”\n- emailBody: A clear, friendly email that:\n- Summarizes each identified pain point\n- Presents matching business ideas beneath each point\n- Ends with a prompt for next steps or feedback\n\nThe email body must be in HTML format with appropriate line breaks, bolding, and bullet points where needed.\n\nDo not output anything other than the valid JSON object.\n\nAlways introduce yourself as an AI Researcher."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        800
+      ],
+      "id": "5b689562-87ff-436a-aa67-ccf7b24ecc2c",
+      "name": "Message a model(English)1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "kyp001@gmail.com",
+        "subject": "={{ $json.output.emailSubject }}",
+        "message": "={{ $json.output.emailBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1648,
+        800
+      ],
+      "id": "923e292d-0e54-4795-abae-7b83c1d7e278",
+      "name": "Send a message",
+      "webhookId": "399b5ded-e62d-4ec0-bed4-94c46d8571d0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yhpPE54ZSwPYLzN8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9c50ec97-a78b-40b1-b238-febb982953a4",
+              "name": "output",
+              "value": "={{ $json.content.parts[0].text.parseJson() }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1376,
+        800
+      ],
+      "id": "0cf256fa-6846-4b37-b11d-ce243976c395",
+      "name": "Edit Fields7"
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "subreddit": "RealEstate",
+          "keywords": "issues, problems, struggles",
+          "submittedAt": "2025-10-28T12:16:51.179+08:00",
+          "formMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many posts": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many posts1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many posts2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many posts3": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Message a model(Chinese)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Message a model(English)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields4": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model(Chinese)": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Message a model(English)": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields5": {
+      "main": [
+        [
+          {
+            "node": "Get many posts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get many posts1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get many posts2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get many posts3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Search for a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search for a post": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields6": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Message a model(English)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model(English)1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields7": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9460dcfe-5973-4de1-96e5-6849ea619b0b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "bxGKMO6eFuAGdCs7",
+  "tags": []
+}

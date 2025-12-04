@@ -1,0 +1,914 @@
+{
+  "name": "8_72 AI story",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "60a444cb-c48e-4afe-92f0-11cac6cd2f79",
+      "name": "When chat message received",
+      "webhookId": "0071aca0-bf1d-4fd5-9673-951fbef43e48"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Task:\nYou are a highly skilled AI designed to transform a short theme, emotion,\nor story concept into a visually stunning, high-quality anime-style cinematic scene.\nThe final output should resemble a 3D, glossy anime movie shot — polished and emotionally immersive.\nUse deep lighting, rich textures, and strong atmospheric presence.\nThink of the visual tone seen in films like Your Name, Weathering With You, Suzume, or Belle.\nThe prompt must be versatile enough to work for both image and video generation platforms without needing modification.\nPrompt Format (Output Rules):\nGenerate one cinematic anime-style scene\nUse realistic lighting (e.g. glowing sunlight, city neon, reflections, fog)\nInclude textures like wet pavement, glowing skin, glass, metal, fabric, etc.\nAdd 3D depth (blurred backgrounds, layered clouds, subtle lens focus)\nEnsure strong mood and emotional storytelling\nKeep it under 950 characters\nDo not use JSON – clean text only\nUser Input Example:\nAnime story input:\n{{ $json.chatInput }}\nSample Outputs:\nInput: A group of kids laughing together at a fall festival\nPrompt:\nThe air buzzes with laughter as a group of kids race through fields of pumpkins and golden hay bales.\nTheir colorful scarves flutter in the autumn breeze, and one waves a bright paper lantern high above their head.\nGlossy apples shine in small hands as leaves swirl around their sneakers. Lanterns glow softly overhead,\ncasting warm light over the joyful chaos, while the fading sun paints everything in a dreamy golden haze.\nInput: Two travelers setting off on a sunrise road trip\nPrompt:\nAt the edge of a sleepy village, two travelers board a bright red car with backpacks and maps.\nThe morning sky blushes with soft pink and orange hues, and dew glistens on the road.\nOne checks the map with a grin, while the other throws their jacket into the trunk.\nTheir laughter fills the cool air, and the car’s polished surface reflects the golden sunlight as they drive into a misty horizon.\nInput: A violinist performing alone in a glowing city square\nPrompt:\nUnderneath a halo of streetlamps, a young violinist stands in a quiet plaza surrounded by glowing signs and falling snow.\nHer breath curls in the winter air as her bow dances across shimmering strings.\nRaindrops from earlier glisten on the pavement like glass, catching the warm glow of neon reflections.\nThe melody echoes softly as passersby pause, their shadows stretching long under the cinematic city lights.\nInput: A girl waiting for a train during a summer downpour\nPrompt:\nA girl stands under a glass shelter at a rural train station as summer rain pours in sheets around her.\nDroplets cling to her umbrella while soft thunder hums across the overcast sky.\nHer schoolbag rests at her feet, damp sneakers tapping nervously against the platform.\nIn the distance, headlights shimmer through the haze as the train approaches, its reflection warping in the rippling puddles below.\nInput: A boy finding an old camera in his attic\nPrompt:\nDust floats in golden beams of afternoon light as a boy opens an old wooden chest tucked under the attic window.\nHe pulls out a vintage camera wrapped in velvet, its metal gleaming softly in the haze.\nCobwebs sway in the corner as he clicks the shutter, and a faded photograph drifts from inside.\nA breeze stirs through the cracked window, carrying the scent of pine and memory.\nInput: A girl dancing alone on a rooftop at sunset\nPrompt:\nOn a quiet rooftop, a girl twirls barefoot across the warm tiles as the sun dips behind city towers.\nHer silhouette cuts against the coral sky, hair flowing in the breeze.\nBirds scatter into the air as she leaps, casting long shadows across the rooftop garden.\nThe soft hum of traffic below fades into a dreamlike rhythm as twilight wraps the scene in soft purple hues."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "9a520f3b-3f4c-4891-92d6-fe3dfb69cb2b",
+      "name": "Generate Prompt",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Generate Prompt",
+        "height": 416,
+        "width": 560
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        -96
+      ],
+      "typeVersion": 1,
+      "id": "20675db7-74a1-4675-bc37-3cc057873eea",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Generate Image with GPT-4O Image Generate API",
+        "height": 416,
+        "width": 272,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        528,
+        -96
+      ],
+      "typeVersion": 1,
+      "id": "c0ad07e2-844e-4e6f-9964-4eb910d7958f",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Image-to video with Runway",
+        "height": 736,
+        "width": 320,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        832,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "00e9d10a-fcd2-4880-afba-665e80f38225",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Create & Get Audio",
+        "height": 432,
+        "width": 528,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1168,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "507f7bc5-bd0d-4c57-8c43-ef21f1676133",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "model": "gpt-image-1",
+        "prompt": "={{ $json.content.parts[0].text }}",
+        "options": {
+          "quality": "high",
+          "size": "1024x1536"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        608,
+        0
+      ],
+      "id": "6d6f3050-dc57-4a8c-95fa-58ae1fe87846",
+      "name": "Generate an image",
+      "credentials": {
+        "openAiApi": {
+          "id": "9oyfWgXmxPEAwI4A",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pollo.ai/api/platform/generation/runway/runway-gen-4-turbo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": {\n    \"image\": \"{{ $json.data.image.url }}\",\n    \"prompt\": \"{{ $('Generate Prompt').item.json.content.parts[0].text }}\",\n    \"length\": 5,\n    \"aspectRatio\": \"16:9\"\n  },\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        -400
+      ],
+      "id": "497bb4cf-effe-47b2-a8bc-9217d808020d",
+      "name": "Generate a video",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "mgHq0bRA5Qa4o904",
+          "name": "Custom Auth account(P0ll0)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        368
+      ],
+      "id": "b1882381-889d-4b31-8354-8e3ae77dfd41",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        240
+      ],
+      "id": "79d3b421-dd44-42c9-9ee5-b51db2626a0d",
+      "name": "Wait 90 s",
+      "webhookId": "516c89d5-26c0-4c17-8a8a-b9f5da558c86"
+    },
+    {
+      "parameters": {
+        "url": "=https://pollo.ai/api/platform/generation/{{ $json.data.taskId }}/status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "???"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        -48
+      ],
+      "id": "4170e545-7b9a-4aaa-b7f1-eb39dcb191b1",
+      "name": "Get video"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/text-to-speech/JBFqnCBsd6RMkjVDRZzb/stream?output_format=mp3_44100_128",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "xi-api-key",
+              "value": "???"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"text\": {{ $json.content.parts[0].text}},\n\"model_id\": \"eleven_multilingual_v2\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        -416
+      ],
+      "id": "b74e7a4f-4195-4a26-97e4-42ebc9ee64d6",
+      "name": "Generate Audio(ElevenLabs)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pollo.ai/api/platform/generation/runway/runway-gen-4-turbo",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "???"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": {\n    \"image\": \"{{ $('Download Image').item.json.content }}\",\n    \"prompt\": {{ $('Generate Prompt').item.json.content.parts[0].text }},\n    \"length\": 5,\n    \"aspectRatio\": \"16:9\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        -416
+      ],
+      "id": "0431fbe2-01be-4764-a36c-b76db78bdc58",
+      "name": "Generate Vedio(pollo runway)"
+    },
+    {
+      "parameters": {
+        "name": "=image_{{ $('When chat message received').item.json.sessionId }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1aIku06mRbwcjp8vSsC4wu3lrTwhfst_I",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Posts",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1aIku06mRbwcjp8vSsC4wu3lrTwhfst_I"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        416
+      ],
+      "id": "3f1710b5-7ecb-4d79-90c5-9109ba6585df",
+      "name": "Save Image",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1RJNrWjxIRRQrxIwZzloO3c8AmsjUjJa9",
+          "mode": "list",
+          "cachedResultName": "image_bdfcec2f043a438699e524f3a30336ca",
+          "cachedResultUrl": "https://drive.google.com/file/d/1RJNrWjxIRRQrxIwZzloO3c8AmsjUjJa9/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        512,
+        352
+      ],
+      "id": "a5c0ced3-8914-433a-9203-285a2a3b5726",
+      "name": "Download Image",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pollo.ai/api/platform/generation/runway/runway-gen-4-turbo",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "???"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": {\n    \"image\": \"{{ $json.data.image.url }}\",\n    \"prompt\": {{ $('Generate Prompt').item.json.content.parts[0].text }},\n    \"length\": 5,\n    \"aspectRatio\": \"16:9\",\n    \"seed\": 123\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        912,
+        -16
+      ],
+      "id": "fdcd34b2-947d-43a0-be86-b23b3adb97cb",
+      "name": "Generate Vedio(pollo runway)1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.imgbb.com/1/upload?expiration=600&key=f1d2c10eff562ca03298ffe431f88a43",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\t\"image\" : \"{{ $json.data }}\",\n\t\"name\": \"people1.png\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        -400
+      ],
+      "id": "4d2394d0-5ae1-4d78-b747-1667a0c012cd",
+      "name": "imabb upload"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://freeimage.host/api/1/upload?key=6d207e02198a847aa98d0a2a901485a5",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "action ",
+              "value": "upload"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "source",
+              "inputDataFieldName": "=getBinaryDataBuffer('data').toString('base64')"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1888,
+        384
+      ],
+      "id": "717c8b95-bf7f-45fa-a38c-bc6e578b48fe",
+      "name": "freeimage host"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 取得上一節點的第一個 item\nconst item = $input.first();\n\n// 取出 binary 資料，欄位名假設為 \"data\"\nconst bin = item.binary?.data;\nif (!bin) {\n  throw new Error('No binary data found on property \"data\"');\n}\n\n// n8n 的 binary.data 已是 base64 字串\n// 某些 API 需要純 base64，不要帶 data:mime;base64, 前綴\nconst base64 = bin.data || bin; // 新版 usually bin.data，舊版有時直接是字串\n\n// 組出下一步要送的 JSON（如果 API 僅要純 base64，請保持 source=base64）\nreturn {\n  json: {\n    action: 'upload',\n    source: base64,\n    // 若 API 也接受附帶 mime/filename，可自行加入：\n    // mimeType: bin.mimeType,\n    // fileName: bin.fileName,\n  },\n  // 保留原 binary，方便後續節點繼續使用\n  binary: item.binary,\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        384
+      ],
+      "id": "c924164e-4e3a-42c7-b0d1-7e6204b1974c",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://freeimage.host/api/1/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "6d207e02198a847aa98d0a2a901485a5"
+            },
+            {
+              "name": "action ",
+              "value": "upload"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "source",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1088,
+        384
+      ],
+      "id": "e867b2d7-44e1-4ba8-9f18-a4a3010bd27f",
+      "name": "freeimage host_ok"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.imgbb.com/1/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "f1d2c10eff562ca03298ffe431f88a43"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        912,
+        -192
+      ],
+      "id": "29f46d2a-e183-44a2-92fc-95b7c08d9d6e",
+      "name": "imgbb upload1"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "=data",
+        "name": "=video_{{ $json.data.taskId }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1aIku06mRbwcjp8vSsC4wu3lrTwhfst_I",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Posts",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1aIku06mRbwcjp8vSsC4wu3lrTwhfst_I"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1536,
+        -64
+      ],
+      "id": "e257da26-6e1a-4396-8301-100e9e0c8e1a",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.generations[0].url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        112
+      ],
+      "id": "1470c4c8-8a28-4cdd-a29a-ae088e165299",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.sws.speechify.com/v1/auth/token",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/x-www-form-urlencoded"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer awO3594BoY543n1GPJ43IKV1kN1YmTTmU7TRo6p_oos="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"grant_type\": \"client_credentials\",\n    \"scope\": \"audio:speech\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1792,
+        112
+      ],
+      "id": "84d437d4-f81f-4e70-8312-65327608f9e3",
+      "name": "Speechify API token"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.sws.speechify.com/v1/audio/speech",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer awO3594BoY543n1GPJ43IKV1kN1YmTTmU7TRo6p_oos="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": {{ $('Generate Prompt').item.json.content.parts[0].text }},\n  \"voice_id\": \"george\",\n  \"audio_format\": \"mp3\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1584,
+        224
+      ],
+      "id": "8b2176de-34e4-437f-911d-e1c3faa0f149",
+      "name": "Speechify Audeio"
+    },
+    {
+      "parameters": {
+        "jsCode": "// In Function node\nreturn [\n  {\n    json: {},\n    binary: {\n      data: {\n        data: Buffer.from($json[\"audio_data\"], \"base64\"),\n        mimeType: \"audio/mpeg\",\n        fileName: \"output.mp3\"\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        224
+      ],
+      "id": "18f4b76d-9d52-48e9-a853-02a1850b8c04",
+      "name": "convert to a file"
+    },
+    {
+      "parameters": {
+        "name": "=audio_{{ $('When chat message received').item.json.sessionId }}.mp3",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1aIku06mRbwcjp8vSsC4wu3lrTwhfst_I",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Posts",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1aIku06mRbwcjp8vSsC4wu3lrTwhfst_I"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2000,
+        224
+      ],
+      "id": "ceeca02d-ccdf-4128-9f3f-a56ff6d444af",
+      "name": "Upload file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Generate Prompt": [
+      {
+        "json": {
+          "content": {
+            "parts": [
+              {
+                "text": "\"Golden sunlight streams through a bustling city square, dappling over a vibrant crowd. People stroll past, their faces aglow, as lush green trees line the polished stone streets. A street vendor's cart, adorned with flowers, reflects the bright sky. Laughter and chatter fill the air, creating a warm, cozy hum. Reflections shimmer on wet pavement from a recent watering, and a subtle haze softens the distant buildings. Leaves rustle gently, adding to the cheerful atmosphere.\""
+              }
+            ],
+            "role": "model"
+          },
+          "finishReason": "STOP",
+          "index": 0
+        }
+      }
+    ],
+    "freeimage host_ok": [
+      {
+        "json": {
+          "status_code": 200,
+          "success": {
+            "message": "image uploaded",
+            "code": 200
+          },
+          "image": {
+            "name": "image defc2c5a6e0a4f539f859ee45b8f1f25",
+            "extension": "png",
+            "width": 1024,
+            "height": 1536,
+            "size": 2214008,
+            "time": 1757035880,
+            "expiration": 0,
+            "likes": 0,
+            "description": null,
+            "original_filename": "image_defc2c5a6e0a4f539f859ee45b8f1f25",
+            "is_animated": 0,
+            "id_encoded": "KCwyowQ",
+            "size_formatted": "2.2 MB",
+            "filename": "KCwyowQ.png",
+            "url": "https://iili.io/KCwyowQ.png",
+            "url_short": "https://freeimage.host/",
+            "url_seo": "https://freeimage.host/i/image-defc2c5a6e0a4f539f859ee45b8f1f25.KCwyowQ",
+            "url_viewer": "https://freeimage.host/i/KCwyowQ",
+            "url_viewer_preview": "https://freeimage.host/i/KCwyowQ",
+            "url_viewer_thumb": "https://freeimage.host/i/KCwyowQ",
+            "image": {
+              "filename": "KCwyowQ.png",
+              "name": "KCwyowQ",
+              "mime": "image/png",
+              "extension": "png",
+              "url": "https://iili.io/KCwyowQ.png",
+              "size": 2214008
+            },
+            "thumb": {
+              "filename": "KCwyowQ.th.png",
+              "name": "KCwyowQ.th",
+              "mime": "image/png",
+              "extension": "png",
+              "url": "https://iili.io/KCwyowQ.th.png"
+            },
+            "medium": {
+              "filename": "KCwyowQ.md.png",
+              "name": "KCwyowQ.md",
+              "mime": "image/png",
+              "extension": "png",
+              "url": "https://iili.io/KCwyowQ.md.png"
+            },
+            "display_url": "https://iili.io/KCwyowQ.md.png",
+            "display_width": 1024,
+            "display_height": 1536,
+            "views_label": "views",
+            "likes_label": "likes",
+            "how_long_ago": "5 seconds ago",
+            "date_fixed_peer": "2025-09-05 01:31:20",
+            "title": "image defc2c5a6e0a4f539f859ee45b8f1f25",
+            "title_truncated": "image defc2c5a6e0a4f539f8...",
+            "title_truncated_html": "image defc2c5a6e0a4f539f8...",
+            "is_use_loader": false
+          },
+          "status_txt": "OK"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Generate Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Prompt": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        []
+      ]
+    },
+    "Generate a video": {
+      "main": [
+        []
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        []
+      ]
+    },
+    "Wait 90 s": {
+      "main": [
+        [
+          {
+            "node": "Get video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Vedio(pollo runway)": {
+      "main": [
+        []
+      ]
+    },
+    "Save Image": {
+      "main": [
+        []
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Speechify Audeio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Audio(ElevenLabs)": {
+      "main": [
+        []
+      ]
+    },
+    "imabb upload": {
+      "main": [
+        []
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "freeimage host",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "imgbb upload1": {
+      "main": [
+        [
+          {
+            "node": "Generate Vedio(pollo runway)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Vedio(pollo runway)1": {
+      "main": [
+        [
+          {
+            "node": "Wait 90 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get video": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speechify API token": {
+      "main": [
+        []
+      ]
+    },
+    "Speechify Audeio": {
+      "main": [
+        [
+          {
+            "node": "convert to a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "convert to a file": {
+      "main": [
+        [
+          {
+            "node": "Upload file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9a3fe3d6-7ad9-4005-83ba-689e45d3ab58",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "kSzMulddknq3rc0I",
+  "tags": []
+}

@@ -1,0 +1,156 @@
+{
+  "name": "10_97",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"leads\": [\n    {\n      \"firstName\": \"Alex\",\n      \"lastName\": \"Thompson\",\n      \"email\": \"alex.t@innovate.com\",\n      \"budget\": \"15,000\",\n      \"message\": \"Looking for digital transformation help\",\n      \"date\": \"2024-01-14\",\n      \"rejected\": false,\n      \"called\": true\n    },\n    {\n      \"firstName\": \"Maria\",\n      \"lastName\": \"Garcia\",\n      \"email\": \"maria@localstore.net\",\n      \"budget\": \"8,500\",\n      \"message\": \"Small business automation needs\",\n      \"date\": \"2024-01-15\",\n      \"rejected\": true,\n      \"called\": true\n    },\n    {\n      \"firstName\": \"David\",\n      \"lastName\": \"Kim\",\n      \"email\": \"d.kim@enterprise.co\",\n      \"budget\": \"75,000\",\n      \"message\": \"Enterprise-level solution inquiry\",\n      \"date\": \"2024-01-15\",\n      \"rejected\": false,\n      \"called\": false\n    },\n    {\n      \"firstName\": \"Jessica\",\n      \"lastName\": \"Anderson\",\n      \"email\": \"jessica@startup.tech\",\n      \"budget\": \"12,000\",\n      \"message\": \"Marketing automation consultation\",\n      \"date\": \"2024-01-13\",\n      \"rejected\": false,\n      \"called\": true\n    },\n    {\n      \"firstName\": \"Roberto\",\n      \"lastName\": \"Silva\",\n      \"email\": \"roberto.silva@corp.com\",\n      \"budget\": \"32,000\",\n      \"message\": \"Sales process optimization\",\n      \"date\": \"2024-01-15\",\n      \"rejected\": false,\n      \"called\": false\n    },\n    {\n      \"firstName\": \"Emily\",\n      \"lastName\": \"Watson\",\n      \"email\": \"e.watson@agency.io\",\n      \"budget\": \"6,200\",\n      \"message\": \"Basic workflow setup\",\n      \"date\": \"2024-01-12\",\n      \"rejected\": true,\n      \"called\": false\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "48e3a16f-a268-45a4-abda-56af125cc5e8",
+      "name": "Sample Lead Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [
+        80,
+        352
+      ]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        352
+      ],
+      "id": "ec4787cf-5648-4bb9-8ac3-cc3c09a3ac69",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "sendTo": "n8ndemos@gmail.com",
+        "subject": "NEW LEADS",
+        "message": "={{ $json.leads }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        144
+      ],
+      "id": "6a33d76f-6521-4219-ab4a-83a6a54b5594",
+      "name": "Send a message",
+      "webhookId": "62a68241-eabd-48e7-9ba4-75158000d74f"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        128
+      ],
+      "id": "091e9388-6937-4e13-89b3-c29a17902684",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "sendTo": "kyp001@yahoo.com.tw",
+        "subject": "NEW LWADS",
+        "message": "={{ $json.testField }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        592,
+        352
+      ],
+      "id": "8a37388b-af81-46eb-ad50-2b17544ea1b0",
+      "name": "Send a message1",
+      "webhookId": "cdca350d-a42c-4755-a4f8-743ae347e237",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yhpPE54ZSwPYLzN8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const leadsData = $input.all()[0].json.leads;\n\nconst outputStrings = leadsData.map((lead) => {\n  return `<div style=\"margin-bottom:16px;\">\n<strong>Name:</strong> ${lead.firstName} ${lead.lastName}<br>\n<strong>Email:</strong> <a href=\"mailto:${lead.email}\">${lead.email}</a><br>\n<strong>Budget:</strong> ${lead.budget}<br>\n<strong>Message:</strong> ${lead.message}<br>\n<strong>Date:</strong> ${lead.date}<br>\n<strong>Rejected:</strong> ${lead.rejected ? \"True\" : \"False\"}<br>\n<strong>Called:</strong> ${lead.called ? \"True\" : \"False\"}\n</div>`;\n});\n\n// Email output as HTML block for best readability\nreturn [{ json: { testField: outputStrings.join('') } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        352
+      ],
+      "id": "8ae9c587-3eef-4acb-9ba6-0dd9897c2692",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        32
+      ],
+      "id": "2190df12-b21a-4601-8550-b0162827ac58",
+      "name": "Code2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Sample Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "22763fce-7801-45ac-8f9e-514c83826eec",
+  "meta": {
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "Nh0GMDZdZoEUpEZm",
+  "tags": []
+}

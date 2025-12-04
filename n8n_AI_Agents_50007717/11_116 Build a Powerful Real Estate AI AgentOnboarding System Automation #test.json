@@ -1,0 +1,2408 @@
+{
+  "name": "11_116 Build a Powerful Real Estate AI AgentOnboarding System Automation #test",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Real Estate - Form",
+        "formDescription": "Please provide all your metrics to get the best real estate details",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Location",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Status",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "forSale"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Minimum Price",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Maximum Price",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Minimum Number of Beds",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Minimum Number of Bathrooms",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "sortselection",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "pricea"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Multi Family?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "true"
+                  },
+                  {
+                    "option": "false"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "86636e30-8202-4f93-9a7a-b43b9193607c",
+      "name": "On form submission",
+      "webhookId": "3f5b6b44-f3c6-45ce-a42a-b1f64c99d713"
+    },
+    {
+      "parameters": {
+        "url": "https://zillow56.p.rapidapi.com/search?",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "location",
+              "value": "={{ $json.Location }}"
+            },
+            {
+              "name": "status",
+              "value": "={{ $json.Status }}"
+            },
+            {
+              "name": "price_min",
+              "value": "={{ $json['Minimum Price'] }}"
+            },
+            {
+              "name": "price_max",
+              "value": "={{ $json['Maximum Price'] }}"
+            },
+            {
+              "name": "beds_min",
+              "value": "={{ $json['Minimum Number of Beds'] }}"
+            },
+            {
+              "name": "baths_min",
+              "value": "={{ $json['Minimum Number of Bathrooms'] }}"
+            },
+            {
+              "name": "sortSelection",
+              "value": "={{ $json.sortselection }}"
+            },
+            {
+              "name": "isMultiFamily",
+              "value": "={{ $json['Multi Family?'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "0918c23f-a741-449b-b9b0-6eebdc76b138",
+      "name": "Search for Deal",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "xk2hBpKzxbvddyEM",
+          "name": "Zillow Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        432,
+        0
+      ],
+      "id": "d0e9b6f6-cf3b-4ccc-a1ca-5602cc6bdc06",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73ad5fdc-fdc6-49ae-b371-03158287e1ec",
+              "name": "address",
+              "value": "={{ $json.streetAddress }} {{ $json.city }} {{ $json.state }} {{ $json.zipcode }} {{ $json.country }}",
+              "type": "string"
+            },
+            {
+              "id": "66dc6ba7-bb87-418d-b514-cf8021537c52",
+              "name": "homeStatus",
+              "value": "={{ $json.homeStatus }}",
+              "type": "string"
+            },
+            {
+              "id": "ba8a51e8-d3ab-41e2-bd36-59f7155e3747",
+              "name": "homeType",
+              "value": "={{ $json.homeType }}",
+              "type": "string"
+            },
+            {
+              "id": "28c54643-18bd-45d9-b436-641c16185895",
+              "name": "totalSize",
+              "value": "={{ $json.lotAreaValue||\"\" }} {{ $json.lotAreaUnit||\"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "d2e41307-ee33-4339-9a22-b53bc2e0c92b",
+              "name": "livingArea",
+              "value": "={{ $json.livingArea }} sqft",
+              "type": "string"
+            },
+            {
+              "id": "087fa4a3-1b74-41a1-b019-58fe1fd886a9",
+              "name": "price",
+              "value": "={{ $json.price }}",
+              "type": "number"
+            },
+            {
+              "id": "e38a84b4-9a2c-4b97-9ecb-f801ba1ed118",
+              "name": "taxAssessedValue",
+              "value": "={{ $json.taxAssessedValue }}",
+              "type": "string"
+            },
+            {
+              "id": "931aeb7f-d256-49ad-bbd9-76085aaa1c15",
+              "name": "zestimate",
+              "value": "={{ $json.zestimate }}",
+              "type": "string"
+            },
+            {
+              "id": "9f2c330b-0b9f-4ddf-b3f4-2e54076ddad9",
+              "name": "rentZestimate",
+              "value": "={{ $json.rentZestimate }}",
+              "type": "string"
+            },
+            {
+              "id": "bb1ccef1-edbb-4af1-b51c-fd4f2106690d",
+              "name": "priceReduction",
+              "value": "={{ $json.priceReduction }}",
+              "type": "string"
+            },
+            {
+              "id": "b01c17d0-be59-49fc-a5dd-e8b8159926bb",
+              "name": "bathrooms",
+              "value": "={{ $json.bathrooms }}",
+              "type": "number"
+            },
+            {
+              "id": "6df7d3c9-4ff1-4c44-9461-e7858f0f6440",
+              "name": "bedrooms",
+              "value": "={{ $json.bedrooms }}",
+              "type": "number"
+            },
+            {
+              "id": "01d86dfc-6698-4aa6-8d64-f2da43fdfbb9",
+              "name": "isNonOwnerOccupied",
+              "value": "={{ $json.isNonOwnerOccupied }}",
+              "type": "boolean"
+            },
+            {
+              "id": "8ce8674e-0f66-4413-8f93-086d8e31a39b",
+              "name": "isPreforeclosureAuction",
+              "value": "={{ $json.isPreforeclosureAuction }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f15f147b-3b90-4d8c-8c5c-c7c1798f6f28",
+              "name": "isPremierBuilder",
+              "value": "={{ $json.isPremierBuilder }}",
+              "type": "boolean"
+            },
+            {
+              "id": "94e6521b-52de-4f5c-b271-aebbea395f2b",
+              "name": "isShowcaseListing",
+              "value": "={{ $json.isShowcaseListing }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        0
+      ],
+      "id": "b225e581-20f0-425b-9a86-09a2a4281d7f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ── CONFIGURABLE ASSUMPTIONS ─────────────────────────────────────────\nconst downPaymentPct     = 0.20;   // 20 % down\nconst closingCostPct     = 0.03;   // 3 % closing costs\nconst annualInterestRate = 0.05;   // 5 % APR\nconst loanTermYears      = 30;     // 30‑yr mortgage\nconst propertyTaxRate    = 0.012;  // 1.2 % of assessed value per year\nconst insuranceRate      = 0.003;  // 0.3 % of price per year\nconst maintenanceRate    = 0.01;   // 1 % of price per year\n// ─────────────────────────────────────────────────────────────────────\n\n// IMPORTANT for n8n: return array of { json: … }\nreturn items.map(item => {\n\n  // —— raw inputs (fall back to 0 if missing) ————————————————\n  const j              = item.json;\n  const price          = parseFloat(j.price)           || 0;\n  const rent           = parseFloat(j.rentZestimate)   || 0;\n  const livingArea     = parseFloat(j.LivingArea)      || 0;  // sqft\n  const zEstimate      = parseFloat(j.zestimate)       || 0;\n  const taxAssessedVal = parseFloat(j.taxAssessedValue)|| price;\n  // ————————————————————————————————————————————————————————\n\n  // —— Financing ——————————————————————————\n  const downPayment    = price * downPaymentPct;\n  const closingCosts   = price * closingCostPct;\n  const loanAmount     = price - downPayment;\n  const monthlyRate    = annualInterestRate / 12;\n  const numPayments    = loanTermYears * 12;\n  const mortgagePayment= loanAmount * monthlyRate /\n                         (1 - Math.pow(1 + monthlyRate, -numPayments));\n\n  // —— Operating expenses ———————————————\n  const annualTax      = taxAssessedVal * propertyTaxRate;\n  const annualIns      = price * insuranceRate;\n  const annualMaint    = price * maintenanceRate;\n\n  const monthlyTax     = annualTax   / 12;\n  const monthlyIns     = annualIns   / 12;\n  const monthlyMaint   = annualMaint / 12;\n\n  // —— Cash‑flow & returns ——————————————\n  const totalMonthlyExp = mortgagePayment + monthlyTax + monthlyIns + monthlyMaint;\n  const monthlyCashFlow = rent - totalMonthlyExp;\n  const annualCashFlow  = monthlyCashFlow * 12;\n\n  const capRate         = annualCashFlow / price;                 // NOI ÷ price\n  const cashOnCashROI   = annualCashFlow / (downPayment + closingCosts);\n\n  // —— Extra metrics ————————————————\n  const pricePerSqft    = livingArea ? price / livingArea : 0;\n  const rentPerSqft     = livingArea ? rent  / livingArea : 0;\n  const rentToPricePct  = price ? (rent * 12) / price : 0;        // GRM inverse\n  const priceVsZestPct  = zEstimate ? (price - zEstimate) / zEstimate : 0;\n  // ————————————————————————————————————————————————————————\n\n  // —— Attach everything to output JSON ——\n  Object.assign(j, {\n    downPayment:          +downPayment.toFixed(2),\n    closingCosts:         +closingCosts.toFixed(2),\n    loanAmount:           +loanAmount.toFixed(2),\n    mortgagePayment:      +mortgagePayment.toFixed(2),\n\n    monthlyPropertyTax:   +monthlyTax.toFixed(2),\n    monthlyInsurance:     +monthlyIns.toFixed(2),\n    monthlyMaintenance:   +monthlyMaint.toFixed(2),\n    totalMonthlyExpenses: +totalMonthlyExp.toFixed(2),\n\n    monthlyCashFlow:      +monthlyCashFlow.toFixed(2),\n    annualCashFlow:       +annualCashFlow.toFixed(2),\n\n    capRate:              +capRate.toFixed(4),         // 0.0523 ➜ 5.23 %\n    cashOnCashROI:        +cashOnCashROI.toFixed(4),   // 0.1234 ➜ 12.34 %\n\n    pricePerSqft:         +pricePerSqft.toFixed(2),\n    rentPerSqft:          +rentPerSqft.toFixed(2),\n    rentToPricePct:       +(rentToPricePct*100).toFixed(2), // % of price per yr\n    priceVsZestimatePct:  +(priceVsZestPct*100).toFixed(2) // over/under %\n  });\n\n  // Return a proper n8n item\n  return { json: j };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        0
+      ],
+      "id": "254be8ec-5061-4385-bed1-3293ad0cd57d",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1ets0Ofu7W_WWiaJu7kHBCwL4n5EIoRqCrj4Bdu3VdsA",
+          "mode": "list",
+          "cachedResultName": "Real Estate Deals ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ets0Ofu7W_WWiaJu7kHBCwL4n5EIoRqCrj4Bdu3VdsA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1291090380,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ets0Ofu7W_WWiaJu7kHBCwL4n5EIoRqCrj4Bdu3VdsA/edit#gid=1291090380"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Address": "={{ $json.address }}",
+            "homeStatus": "={{ $json.homeStatus }}",
+            "homeType": "={{ $json.homeType }}",
+            "totalSize": "={{ $json.totalSize }}",
+            "LivingArea": "={{ $json.livingArea }}",
+            "price": "={{ $json.price }}",
+            "taxAssessedValue": "={{ $json.taxAssessedValue }}",
+            "zestimate": "={{ $json.zestimate }}",
+            "rentZestimate": "={{ $json.rentZestimate }}",
+            "priceReduction": "={{ $json.priceReduction }}",
+            "bathrooms": "={{ $json.bathrooms }}",
+            "bedrooms": "={{ $json.bedrooms }}",
+            "isNonOwnerOccupied": "={{ $json.isNonOwnerOccupied }}",
+            "isPreforeclosureAuction": "={{ $json.isPreforeclosureAuction }}",
+            "isPremierBuilder": "={{ $json.isPremierBuilder }}",
+            "isShowcaseListing": "={{ $json.isShowcaseListing }}",
+            "downPayment": "={{ $json.downPayment }}",
+            "closingCosts": "={{ $json.closingCosts }}",
+            "loanAmount": "={{ $json.loanAmount }}",
+            "mortgagePayment": "={{ $json.mortgagePayment }}",
+            "monthlyPropertyTax": "={{ $json.monthlyPropertyTax }}",
+            "monthlyInsurance": "={{ $json.monthlyInsurance }}",
+            "monthlyMaintenance": "={{ $json.monthlyMaintenance }}",
+            "totalMonthlyExpenses": "={{ $json.totalMonthlyExpenses }}",
+            "monthlyCashFlow": "={{ $json.monthlyCashFlow }}",
+            "capRate": "={{ $json.capRate }}",
+            "cashOnCashROI": "={{ $json.cashOnCashROI }}",
+            "pricePerSqft": "={{ $json.pricePerSqft }}",
+            "rentPerSqft": "={{ $json.rentPerSqft }}",
+            "priceVsZestimatePct": "={{ $json.priceVsZestimatePct }}",
+            "rentToPricePct": "={{ $json.rentToPricePct }}",
+            "annualCashFlow": "={{ $json.annualCashFlow }}"
+          },
+          "matchingColumns": [
+            "Address"
+          ],
+          "schema": [
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "homeStatus",
+              "displayName": "homeStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "homeType",
+              "displayName": "homeType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "totalSize",
+              "displayName": "totalSize",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LivingArea",
+              "displayName": "LivingArea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "taxAssessedValue",
+              "displayName": "taxAssessedValue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "zestimate",
+              "displayName": "zestimate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rentZestimate",
+              "displayName": "rentZestimate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priceReduction",
+              "displayName": "priceReduction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "bathrooms",
+              "displayName": "bathrooms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "bedrooms",
+              "displayName": "bedrooms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "isNonOwnerOccupied",
+              "displayName": "isNonOwnerOccupied",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "isPreforeclosureAuction",
+              "displayName": "isPreforeclosureAuction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "isPremierBuilder",
+              "displayName": "isPremierBuilder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "isShowcaseListing",
+              "displayName": "isShowcaseListing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "downPayment",
+              "displayName": "downPayment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "closingCosts",
+              "displayName": "closingCosts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "loanAmount",
+              "displayName": "loanAmount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mortgagePayment",
+              "displayName": "mortgagePayment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "monthlyPropertyTax",
+              "displayName": "monthlyPropertyTax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "monthlyInsurance",
+              "displayName": "monthlyInsurance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "monthlyMaintenance",
+              "displayName": "monthlyMaintenance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "totalMonthlyExpenses",
+              "displayName": "totalMonthlyExpenses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "monthlyCashFlow",
+              "displayName": "monthlyCashFlow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "annualCashFlow",
+              "displayName": "annualCashFlow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "capRate",
+              "displayName": "capRate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cashOnCashROI",
+              "displayName": "cashOnCashROI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pricePerSqft",
+              "displayName": "pricePerSqft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rentPerSqft",
+              "displayName": "rentPerSqft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rentToPricePct",
+              "displayName": "rentToPricePct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priceVsZestimatePct",
+              "displayName": "priceVsZestimatePct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1104,
+        208
+      ],
+      "id": "0b82606a-af60-4938-b447-83a2ce343c6e",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        -48
+      ],
+      "id": "9335007f-87b8-4809-b930-cc9024d044b7",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "content": "## Processional Real Estate AI Agent",
+        "height": 560,
+        "width": 2256,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "1e3c79b2-2704-4367-a1c2-cdd152f5019c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "sendTo": "kyp001@gmail.com",
+        "subject": "={{ $json.output.title }}",
+        "message": "={{ $json.output.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        -64
+      ],
+      "id": "3465af64-78ba-4d53-a983-591f08eeea6e",
+      "name": "Send a message",
+      "webhookId": "7ee0e5f7-1cd0-4047-a4ac-cf91249bbcc6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yhpPE54ZSwPYLzN8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a seasoned real estate investment analyst. You'll receive a JSON array of property records with fields such as:\n\nAddress\n\nhomeStatus, homeType, size\n\nprice, taxAssessedValue, zestimate, rentZestimate\n\ndownPayment, closingCosts, loanAmount, mortgagePayment\n\nmonthlyPropertyTax, monthlyInsurance, monthlyMaintenance\n\ntotalMonthlyExpenses, monthlyCashFlow, annualCashFlow\n\ncapRate, cashOnCashROI\n\nThe input is available as:\n{{ JSON.stringify($json.data) }}\n\nYour tasks:\n\nWrite a short one-sentence summary of the overall real estate market sentiment.\n\nList the Top 3 properties ranked by cash-on-cash ROI, and for each show:\n\nAddress\n\nROI (%)\n\nMonthly cash flow\n\nList the Top 3 properties ranked by cap rate, and for each show:\n\nAddress\n\nCap rate (%)\n\nAnnual cash flow\n\nHighlight any properties with negative monthly cash flow.\n\nCalculate and display portfolio-wide averages for:\n\nCap rate (%)\n\nCash-on-cash ROI (%)\n\nMonthly cash flow (USD)\n\nSuggest up to two next actions, for example:\n\n“Schedule showings for properties X, Y”\n\n“Consider raising your max price filter to find better cap rates”\n\nFormat your output as a clean daily report with headings and bullet points.\nit include 2 field:\ntitle: Daily Real Estate KPI Report for {{ $now }} - {{ $('On form submission').item.json.Location }} (Ensure the date is in YYYY-MM-DD format.)\nbody:  it is HTML formatted and easy to read.\n\n\noutput example as bwelow : \n{\n  \"title\": \"Daily Real Estate KPI Report for..\",\n  \"body\": \"summary...\"\n}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        -64
+      ],
+      "id": "7cc2f7e2-69ec-42f7-9860-93be74ec2272",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9d5c02f2-e141-484c-953e-06458745f04a",
+              "name": "output",
+              "value": "={{ $json.content.parts[0].text.parseJson() }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1648,
+        -64
+      ],
+      "id": "85847e89-7ded-451d-a93c-4031d42d3b2d",
+      "name": "Edit Fields1"
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Location": "Miami",
+          "Status": "forSale",
+          "Minimum Price": "400000",
+          "Maximum Price": "550000",
+          "Minimum Number of Beds": 3,
+          "Minimum Number of Bathrooms": 2,
+          "sortselection": "pricea",
+          "Multi Family?": "true",
+          "submittedAt": "2025-10-25T11:50:34.397+08:00",
+          "formMode": "test"
+        }
+      }
+    ],
+    "Search for Deal": [
+      {
+        "json": {
+          "results": [
+            {
+              "bathrooms": 2,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/424113e04187df2578db190628fd2189-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.705849,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1340,
+              "longitude": -80.38179,
+              "price": 400000,
+              "priceForHDP": 400000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "6547 SW 116th Pl APT E",
+              "timeOnZillow": 2612025000,
+              "unit": "Apt E",
+              "zipcode": "33173",
+              "zpid": 2076753918
+            },
+            {
+              "bathrooms": 2,
+              "bedrooms": 3,
+              "city": "South Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "CONDO",
+              "imgSrc": "https://photos.zillowstatic.com/fp/b5b617731a7c95c13b978a5a4272ce8f-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.706558,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1164,
+              "longitude": -80.29103,
+              "price": 405000,
+              "priceForHDP": 405000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "6001 SW 70th St APT 133",
+              "taxAssessedValue": 382443,
+              "timeOnZillow": 20934900000,
+              "unit": "Apt 133",
+              "zipcode": "33143",
+              "zpid": 70780350
+            },
+            {
+              "bathrooms": 2,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1738742400000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "CONDO",
+              "imgSrc": "https://photos.zillowstatic.com/fp/a6631cb7369292bae908a0a3393946f1-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.79107,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1229,
+              "longitude": -80.23584,
+              "price": 409000,
+              "priceChange": -10000,
+              "priceForHDP": 409000,
+              "priceReduction": "",
+              "rentZestimate": 3038,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "1800 NW 24th Ave APT 911",
+              "taxAssessedValue": 296400,
+              "timeOnZillow": 26803911000,
+              "unit": "Apt 911",
+              "zipcode": "33125",
+              "zpid": 43824960
+            },
+            {
+              "bathrooms": 2,
+              "bedrooms": 4,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "SINGLE_FAMILY",
+              "imgSrc": "https://photos.zillowstatic.com/fp/e9c59b428df74046bb25b252e15a2bf8-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1283,
+              "lotAreaUnit": "sqft",
+              "lotAreaValue": 5719.428,
+              "price": 409900,
+              "priceForHDP": 409900,
+              "rentZestimate": 3424,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "(undisclosed Address)",
+              "timeOnZillow": 11759147000,
+              "zestimate": 398600,
+              "zipcode": "33142",
+              "zpid": 43818191
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/bc442c74d1191d4bbb3ec5692de6f372-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.636223,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1150,
+              "longitude": -80.389595,
+              "price": 410000,
+              "priceForHDP": 410000,
+              "rentZestimate": 2780,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "14212 SW 121st Pl #6",
+              "taxAssessedValue": 313436,
+              "timeOnZillow": 1428421000,
+              "unit": "# 6",
+              "zestimate": 405000,
+              "zipcode": "33186",
+              "zpid": 44332838
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/4bb9891acfde8482b7a5aace288a2812-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.625164,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1500,
+              "longitude": -80.41033,
+              "price": 415000,
+              "priceForHDP": 415000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "13402 SW 153rd St APT 1905",
+              "taxAssessedValue": 298350,
+              "timeOnZillow": 5285226000,
+              "unit": "Apt 1905",
+              "zipcode": "33177",
+              "zpid": 44333127
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1756710000000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/42e8fee43a9314c91c9a068765a49dc4-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.553215,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1328,
+              "longitude": -80.35252,
+              "price": 415000,
+              "priceChange": -19900,
+              "priceForHDP": 415000,
+              "priceReduction": "$19,900 (Sep 1)",
+              "rentZestimate": 2681,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "9917 SW 228th Ter",
+              "taxAssessedValue": 343000,
+              "timeOnZillow": 19859409000,
+              "zestimate": 411500,
+              "zipcode": "33190",
+              "zpid": 2066749764
+            },
+            {
+              "bathrooms": 2,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/16cdbbeef6896f222546ddf8a07b81fe-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.784042,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1344,
+              "longitude": -80.20562,
+              "price": 420000,
+              "priceForHDP": 420000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "624 NW 11th St",
+              "taxAssessedValue": 283428,
+              "timeOnZillow": 43232058000,
+              "zipcode": "33136",
+              "zpid": 43826709
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/5512398fd519a71942079edd9cb6bcc6-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.713512,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1515,
+              "longitude": -80.425575,
+              "price": 420000,
+              "priceForHDP": 420000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "14345 SW 57th Ln APT 5-1",
+              "taxAssessedValue": 345870,
+              "timeOnZillow": 4153570000,
+              "unit": "Apt 5-1",
+              "zipcode": "33183",
+              "zpid": 44258629
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1761030000000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "CONDO",
+              "imgSrc": "https://photos.zillowstatic.com/fp/c4c01b555760b369a76adccce5353b19-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.706411,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1220,
+              "longitude": -80.42464,
+              "price": 420000,
+              "priceChange": -30000,
+              "priceForHDP": 420000,
+              "priceReduction": "$30,000 (Oct 21)",
+              "rentZestimate": 2666,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "6235 Kendale Lakes Cir #247",
+              "taxAssessedValue": 258825,
+              "timeOnZillow": 3408616000,
+              "unit": "# 247",
+              "zestimate": 405800,
+              "zipcode": "33183",
+              "zpid": 44258996
+            },
+            {
+              "bathrooms": 2,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/a89b9500effaa7050b6f52c1919901f3-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.599083,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1470,
+              "longitude": -80.36841,
+              "price": 420000,
+              "priceForHDP": 420000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "18272 SW 108th Path",
+              "taxAssessedValue": 296000,
+              "timeOnZillow": 2002305000,
+              "zipcode": "33157",
+              "zpid": 70788806
+            },
+            {
+              "bathrooms": 2,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/ad5338f1128199231eb5c28c6ba99b53-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.609737,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1252,
+              "longitude": -80.41576,
+              "price": 420000,
+              "priceForHDP": 420000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "13772 SW 169th Ln",
+              "taxAssessedValue": 323001,
+              "timeOnZillow": 2624726000,
+              "zipcode": "33177",
+              "zpid": 70789339
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/fb5770e48c396506f474c8739e049bb0-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.638784,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1481,
+              "longitude": -80.44507,
+              "price": 420000,
+              "priceForHDP": 420000,
+              "rentZestimate": 2843,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "15540 SW 136th St #204",
+              "taxAssessedValue": 353220,
+              "timeOnZillow": 1750988000,
+              "unit": "# 204",
+              "zestimate": 417600,
+              "zipcode": "33196",
+              "zpid": 337202171
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1758870000000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/183f7b7bec55dc1edb5f87f696d06c79-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.63862,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1481,
+              "longitude": -80.445915,
+              "price": 420000,
+              "priceChange": -20000,
+              "priceForHDP": 420000,
+              "priceReduction": "$20,000 (Sep 26)",
+              "rentZestimate": 2851,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "15560 SW 136th St #3-206",
+              "timeOnZillow": 7023895000,
+              "unit": "# 3-206",
+              "zestimate": 418700,
+              "zipcode": "33196",
+              "zpid": 2068598234
+            },
+            {
+              "bathrooms": 2,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1758610800000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "SINGLE_FAMILY",
+              "imgSrc": "https://photos.zillowstatic.com/fp/869b05d4f2a44377de5cd963bf1e7096-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.818275,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1066,
+              "longitude": -80.2265,
+              "lotAreaUnit": "sqft",
+              "lotAreaValue": 4997,
+              "price": 425000,
+              "priceChange": -7000,
+              "priceForHDP": 425000,
+              "priceReduction": "$7,000 (Sep 23)",
+              "rentZestimate": 3088,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "4780 NW 18th Ave",
+              "taxAssessedValue": 293605,
+              "timeOnZillow": 11407466000,
+              "zestimate": 422000,
+              "zipcode": "33142",
+              "zpid": 43810479
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/f780ef650bf1ae7dc169ecc21bae04fb-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.734747,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1347,
+              "longitude": -80.331795,
+              "price": 425000,
+              "priceForHDP": 425000,
+              "rentZestimate": 3035,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "3806 SW 84th Ave #17",
+              "taxAssessedValue": 330608,
+              "timeOnZillow": 20321757000,
+              "unit": "# 17",
+              "zestimate": 418100,
+              "zipcode": "33155",
+              "zpid": 44192705
+            },
+            {
+              "bathrooms": 2,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/87b0e3eaa5189aa6f0e62953f1fced63-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.704775,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1330,
+              "longitude": -80.38198,
+              "price": 425000,
+              "priceForHDP": 425000,
+              "rentZestimate": 2798,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "6621 SW 116th Pl #B2",
+              "taxAssessedValue": 303500,
+              "timeOnZillow": 2105979000,
+              "unit": "# B2",
+              "zestimate": 414400,
+              "zipcode": "33173",
+              "zpid": 44214174
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/4c45087d6f907f5e1a5dea9c7ed7090e-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.713818,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1300,
+              "longitude": -80.42349,
+              "price": 425000,
+              "priceForHDP": 425000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "14201 SW 57th Ln APT 1A7",
+              "taxAssessedValue": 294561,
+              "timeOnZillow": 2615106000,
+              "unit": "Apt 1A7",
+              "zipcode": "33183",
+              "zpid": 44258368
+            },
+            {
+              "bathrooms": 2,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "SINGLE_FAMILY",
+              "imgSrc": "https://photos.zillowstatic.com/fp/bd7a06d4226441f3c84b2ed1bc3009e0-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.612007,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1164,
+              "longitude": -80.38915,
+              "lotAreaUnit": "sqft",
+              "lotAreaValue": 7500,
+              "price": 425000,
+              "priceForHDP": 425000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "12110 SW 168th St",
+              "taxAssessedValue": 361985,
+              "timeOnZillow": 727723000,
+              "zipcode": "33177",
+              "zpid": 44343037
+            },
+            {
+              "bathrooms": 2,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1760079600000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "CONDO",
+              "imgSrc": "https://photos.zillowstatic.com/fp/3ae575ff281f7ae5a20f46e0b7ce58c2-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.639736,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1384,
+              "longitude": -80.44677,
+              "price": 425000,
+              "priceChange": -10000,
+              "priceForHDP": 425000,
+              "priceReduction": "$10,000 (Oct 10)",
+              "rentZestimate": 2752,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "15650 SW 136th St #110",
+              "taxAssessedValue": 291575,
+              "timeOnZillow": 4427062000,
+              "unit": "# 110",
+              "zestimate": 422500,
+              "zipcode": "33196",
+              "zpid": 337203288
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/255e1d2ece94e1c31cfb82c71f4937a8-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.606106,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1270,
+              "longitude": -80.418015,
+              "price": 425000,
+              "priceForHDP": 425000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "13906 SW 173rd Ter UNIT 13906",
+              "timeOnZillow": 900485000,
+              "unit": "Unit 13906",
+              "zipcode": "33177",
+              "zpid": 346924966
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/4cd8ad320fca254a84293ee9fb5390f8-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.553759,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1778,
+              "longitude": -80.354645,
+              "lotAreaUnit": "sqft",
+              "lotAreaValue": 2005,
+              "price": 425000,
+              "priceForHDP": 425000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "10104 SW 228th Ter",
+              "taxAssessedValue": 352000,
+              "timeOnZillow": 7818964000,
+              "zestimate": 420300,
+              "zipcode": "33190",
+              "zpid": 451126456
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/8ab4b17cf52de4df6d3fed3ece402eeb-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.685629,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 2282,
+              "longitude": -80.44245,
+              "price": 427000,
+              "priceForHDP": 427000,
+              "rentZestimate": 3324,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "8656 SW 154th Circle Pl #4A",
+              "taxAssessedValue": 297229,
+              "timeOnZillow": 797423000,
+              "unit": "# 4A",
+              "zestimate": 423300,
+              "zipcode": "33193",
+              "zpid": 44265859
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1761202800000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/68b7f5068194557db66ba4cd41470cf5-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.712183,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1360,
+              "longitude": -80.40966,
+              "price": 429500,
+              "priceChange": -20000,
+              "priceForHDP": 429500,
+              "priceReduction": "$20,000 (Oct 23)",
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "6022 SW 133rd Ct",
+              "taxAssessedValue": 346260,
+              "timeOnZillow": 8658516000,
+              "zipcode": "33183",
+              "zpid": 44254254
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1755327600000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/b7a0c6e350750acba55fffe6c220024c-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": true,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.552284,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1335,
+              "longitude": -80.35273,
+              "price": 429900,
+              "priceChange": -10000,
+              "priceForHDP": 429900,
+              "priceReduction": "$10,000 (Aug 16)",
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "23080 SW 99th Ct",
+              "taxAssessedValue": 350000,
+              "timeOnZillow": 12737416000,
+              "zestimate": 426300,
+              "zipcode": "33190",
+              "zpid": 451126979
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/efc9c203b480a593b18e1cd95ca681e4-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.605177,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1270,
+              "longitude": -80.42172,
+              "price": 429999,
+              "priceForHDP": 429999,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "17472 SW 140th Ct",
+              "taxAssessedValue": 330708,
+              "timeOnZillow": 5828446000,
+              "zipcode": "33177",
+              "zpid": 44339814
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1758178800000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/6e3c993b43e9e274040eaa0d6d2f8e4e-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.554089,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1362,
+              "longitude": -80.35527,
+              "price": 429999,
+              "priceChange": -5000,
+              "priceForHDP": 429999,
+              "priceReduction": "$5,000 (Sep 18)",
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "10140 SW 228th Ter",
+              "taxAssessedValue": 382000,
+              "timeOnZillow": 8468599000,
+              "zestimate": 426400,
+              "zipcode": "33190",
+              "zpid": 451126545
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/9520be2f0b4580f60e2aa7c5bcc769a1-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.553717,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1328,
+              "longitude": -80.354454,
+              "price": 430000,
+              "priceForHDP": 430000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "10090 SW 228th Ter",
+              "taxAssessedValue": 383000,
+              "timeOnZillow": 5733056000,
+              "zipcode": "33190",
+              "zpid": 2056290642
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/7d8fd40d79ad129cde5941311282c67a-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.553894,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1335,
+              "longitude": -80.354004,
+              "price": 430000,
+              "priceForHDP": 430000,
+              "rentZestimate": 2778,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "10049 SW 228th Ter",
+              "taxAssessedValue": 375000,
+              "timeOnZillow": 10759016000,
+              "zestimate": 424700,
+              "zipcode": "33190",
+              "zpid": 2061158385
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/7bcb4d4b0b25f24b7238fdc0e7bb5d50-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.55305,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1362,
+              "longitude": -80.35232,
+              "price": 430000,
+              "priceForHDP": 430000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "22913 SW 99th Ave",
+              "taxAssessedValue": 352000,
+              "timeOnZillow": 5733017000,
+              "zipcode": "33190",
+              "zpid": 2066691650
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1760857200000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/c60d744db9333d6ead304f48250478c1-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.689436,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1737,
+              "longitude": -80.41731,
+              "price": 435000,
+              "priceChange": -14000,
+              "priceForHDP": 435000,
+              "priceReduction": "$14,000 (Oct 19)",
+              "rentZestimate": 3187,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "13745 SW 84th St APT A",
+              "taxAssessedValue": 315142,
+              "timeOnZillow": 16450318000,
+              "unit": "Apt A",
+              "zestimate": 430500,
+              "zipcode": "33183",
+              "zpid": 44270797
+            },
+            {
+              "bathrooms": 2,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1761116400000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "CONDO",
+              "imgSrc": "https://photos.zillowstatic.com/fp/53c3d6159e4e8e053d5d52b03de083ab-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.731367,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "longitude": -80.30544,
+              "price": 435000,
+              "priceChange": -5000,
+              "priceForHDP": 435000,
+              "priceReduction": "$5,000 (Oct 22)",
+              "rentZestimate": 2980,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "6851 SW 44th St APT 210",
+              "taxAssessedValue": 330139,
+              "timeOnZillow": 3983321000,
+              "unit": "Apt 210",
+              "zestimate": 424100,
+              "zipcode": "33155",
+              "zpid": 64812054
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1761289200000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "CONDO",
+              "imgSrc": "https://photos.zillowstatic.com/fp/daf323f29fa1e3b0c4e22f84cef13a83-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.639774,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1486,
+              "longitude": -80.44564,
+              "price": 435000,
+              "priceChange": -10000,
+              "priceForHDP": 435000,
+              "priceReduction": "$10,000 (Oct 24)",
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "15500 SW 136th St #202",
+              "taxAssessedValue": 352278,
+              "timeOnZillow": 7215936000,
+              "unit": "# 202",
+              "zipcode": "33196",
+              "zpid": 337203846
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "SINGLE_FAMILY",
+              "imgSrc": "https://photos.zillowstatic.com/fp/058111c9b56b7292d0c60371dc47e359-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.552216,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1544,
+              "longitude": -80.35466,
+              "lotAreaUnit": "sqft",
+              "lotAreaValue": 1750,
+              "price": 435000,
+              "priceForHDP": 435000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "10103 SW 231st Ln",
+              "taxAssessedValue": 361000,
+              "timeOnZillow": 3323397000,
+              "zipcode": "33190",
+              "zpid": 343001720
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1755586800000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/6ca6d5cffe99015e60286fb729b8ffd6-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.552158,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1335,
+              "longitude": -80.351875,
+              "price": 435000,
+              "priceChange": -10000,
+              "priceForHDP": 435000,
+              "priceReduction": "$10,000 (Aug 19)",
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "23129 SW 99 Street",
+              "taxAssessedValue": 350000,
+              "timeOnZillow": 6994262000,
+              "zestimate": 431500,
+              "zipcode": "33190",
+              "zpid": 451126807
+            },
+            {
+              "bathrooms": 2,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/a3f3d1d54b303dda609c71f823320354-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.60827,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1380,
+              "longitude": -80.41451,
+              "price": 439000,
+              "priceForHDP": 439000,
+              "rentZestimate": 2684,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "13717 SW 171st Ln",
+              "taxAssessedValue": 330000,
+              "timeOnZillow": 1935735000,
+              "zestimate": 434400,
+              "zipcode": "33177",
+              "zpid": 62931926
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "datePriceChanged": 1755500400000,
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/e3f8d3de63172bc23f095fe88f5c0def-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.600798,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1319,
+              "longitude": -80.42089,
+              "price": 439900,
+              "priceChange": -10100,
+              "priceForHDP": 439900,
+              "priceReduction": "$10,100 (Aug 18)",
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "14085 SW 179th Ter",
+              "taxAssessedValue": 325000,
+              "timeOnZillow": 12097113000,
+              "zipcode": "33177",
+              "zpid": 44341404
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/1489465c67aa70b6ddc33280d7063bff-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.782084,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1240,
+              "longitude": -80.39365,
+              "price": 440000,
+              "priceForHDP": 440000,
+              "rentZestimate": 3029,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "1187 NW 123rd Pl #204",
+              "taxAssessedValue": 330922,
+              "timeOnZillow": 8918591000,
+              "unit": "# 204",
+              "zestimate": 433400,
+              "zipcode": "33182",
+              "zpid": 44164362
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/1fa5f9cfafce4c0711343813f020a4a3-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.686037,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1320,
+              "longitude": -80.44041,
+              "price": 440000,
+              "priceForHDP": 440000,
+              "rentZestimate": 2697,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "8595 SW 152nd Ave APT 251",
+              "taxAssessedValue": 313749,
+              "timeOnZillow": 2188188000,
+              "unit": "Apt 251",
+              "zestimate": 436500,
+              "zipcode": "33193",
+              "zpid": 44268720
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "TOWNHOUSE",
+              "imgSrc": "https://photos.zillowstatic.com/fp/d8bdcbfe5adf3ed2250a45414dc10b8d-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.686983,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1582,
+              "longitude": -80.415,
+              "price": 440000,
+              "priceForHDP": 440000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "8693 SW 137th Ave #8693",
+              "taxAssessedValue": 332561,
+              "timeOnZillow": 14184572000,
+              "unit": "# 8693",
+              "zipcode": "33183",
+              "zpid": 44270214
+            },
+            {
+              "bathrooms": 3,
+              "bedrooms": 3,
+              "city": "Miami",
+              "country": "USA",
+              "currency": "USD",
+              "daysOnZillow": -1,
+              "homeStatus": "FOR_SALE",
+              "homeStatusForHDP": "FOR_SALE",
+              "homeType": "CONDO",
+              "imgSrc": "https://photos.zillowstatic.com/fp/f4ecc341b31f620d1eb721ca951e15a5-p_e.jpg",
+              "isFeatured": false,
+              "isNonOwnerOccupied": true,
+              "isPreforeclosureAuction": false,
+              "isPremierBuilder": false,
+              "isShowcaseListing": false,
+              "isUnmappable": false,
+              "isZillowOwned": false,
+              "latitude": 25.748537,
+              "listing_sub_type": {
+                "is_FSBA": true
+              },
+              "livingArea": 1518,
+              "longitude": -80.39088,
+              "price": 445000,
+              "priceForHDP": 445000,
+              "shouldHighlight": false,
+              "state": "FL",
+              "streetAddress": "2050 SW 122nd Ave APT 22",
+              "taxAssessedValue": 334620,
+              "timeOnZillow": 44522514000,
+              "unit": "Apt 22",
+              "zipcode": "33175",
+              "zpid": 44237499
+            }
+          ],
+          "resultsPerPage": 41,
+          "totalPages": 6,
+          "totalResultCount": 244
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Search for Deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search for Deal": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "37a7dda2-d298-44b0-993b-ac11cc5b9f33",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "u1lK9F2SRWfQRHuA",
+  "tags": []
+}
