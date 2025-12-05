@@ -239,7 +239,7 @@
             },
             {
               "name": "Authorization",
-              "value": "Bearer awO3594BoY543n1GPJ43IKV1kN1YmTTmU7TRo6p_oos="
+              "value": "Bearer ???"
             }
           ]
         },
@@ -674,8 +674,7 @@
             },
             {
               "name": "Authorization",
-              "value": "Bearer awO3594BoY543n1GPJ43IKV1kN1YmTTmU7TRo6p_oos="
-            }
+              "value": "Bearer ???"
           ]
         },
         "sendBody": true,
