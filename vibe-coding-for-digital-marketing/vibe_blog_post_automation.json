@@ -1,0 +1,857 @@
+{
+  "name": "vibe_blog_post_automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -160
+      ],
+      "id": "2939a2af-0a2d-47b9-922d-80617ac31bfc",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Yzr0bTDkOpr0pcuuqTc1DJ_GzYRSexwayNaSe8AxCwo",
+          "mode": "list",
+          "cachedResultName": "Content ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Yzr0bTDkOpr0pcuuqTc1DJ_GzYRSexwayNaSe8AxCwo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "工作表1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Yzr0bTDkOpr0pcuuqTc1DJ_GzYRSexwayNaSe8AxCwo/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Completed",
+              "lookupValue": "="
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        -160
+      ],
+      "id": "2ffba283-ab78-459b-8eef-f02fdcfd1f54",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=\n\nYou are an expert SEO content writer and blogger, and an absolute expert in this field. Write a detailed, high-quality article based on the topic:\n{{ $json.Prompt }}\n\n### Formatting Instructions:\n- Add a concise summary or definition in the introduction (120 words).\n- Divide the article into 4–5 meaningful sections with `##` headings. Each section must explore a **distinct, non-overlapping** subtopic.\n- Under each `##`, write 2–4 paragraphs with deep, insightful content. Avoid shallow or generic points.\n- Use `** **` for emphasis and `* *` for nuance. Include `+` lists where appropriate.\n- End with a `## Conclusion` section summarizing the article (approx. 120 words).\n\n### Content Quality:\n- Write for an audience that wants practical, trustworthy, and well-structured answers.\n- Use a friendly, engaging, and informative tone.\n- Include rhetorical questions or transitions to guide the reader naturally.\n- Include related keywords and synonyms to boost semantic SEO.\n- Avoid repetition. Ensure each section adds new value.\n- use markdown format\n- no wrappers, no explanations, just the markdown.\n\n### Optional:\n- If relevant, add a short FAQ section using `###` for each question for answers.\n\nOnly output the complete wrappers article — no explanations.\n\n### note : the ouput language same as {{ $json.Prompt }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        944,
+        -160
+      ],
+      "id": "39a4bae2-8fc8-40a1-a9e9-b2bbc077d932",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert SEO copywriter. \nThe input article is {{ $json.content.parts[0].text }}\n\ngenerate field as below:\n  title: Create a compelling, high-converting blog post title (maximum 60 characters) for the following article\n  excerpt: A short summary of the article\n  read_time: count the article read time \n  tags:  show the article\n\n### Instructions:\n- Include the main topic keyword or variation near the beginning.\n- Make it attention-grabbing and benefit-driven.\n- Match the search intent of a user looking for this topic.\n- Use clear, strong language that encourages clicks without sounding like clickbait.\n- Avoid vague words like “things”, “stuff”, “info”.\n- Do not use any HTML characters\n- Do not use quotation marks. The only special characters allowed are \":\" and \",\".\n- Output only the raw string containing the title — no notes, no wrappers, no code blocks.\n\nYour goal is to maximize SEO, search intent match, and reader engagement with this headline.\n\nThe output example is below :\n{\n  \"title\": \"Create a compelling, high-converting blog post title (maximum 60 characters) for the following article\"\n  \"excerpt\": \"A short summary of the article\"\n  read_time: \"5 min read\",\n  tags:  [\"Technology\", \"AI\"]\n}\n\n### note : the ouput language same as {{ $('Get row(s) in sheet').item.json.Prompt }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        -160
+      ],
+      "id": "2bde507d-f763-4f00-a1ab-2040a01ce3c8",
+      "name": "Message a model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ec7e025c-b938-4f0f-b8f2-3f0992bc3adb",
+              "name": "output",
+              "value": "={{ $json.content.parts[0].text.parseJson() }}",
+              "type": "object"
+            },
+            {
+              "id": "21e8f7db-e73d-4f91-9c23-4eed74dae40c",
+              "name": "author_fig",
+              "value": "={{ $('Get row(s) in sheet').first().json.Author.replace(' ','_') }}.jpg",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1616,
+        -160
+      ],
+      "id": "25dc4c51-220f-4894-a22d-d76096a46bee",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/generations",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-image-1-mini\",\n  \"prompt\": \"{{ $('Edit Fields').item.json.output.title }}, The image doesn't include any words and and don't use comic style\",\n  \"size\": \"1536x1024\",\n  \"quality\": \"low\",\n  \"output_format\": \"jpeg\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1216,
+        96
+      ],
+      "id": "6d95c2ec-1294-48e5-86a4-c88d1124f580",
+      "name": "Create Image",
+      "credentials": {
+        "openAiApi": {
+          "id": "9oyfWgXmxPEAwI4A",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data[0].b64_json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1456,
+        96
+      ],
+      "id": "ab42951d-fbb5-419a-8cbc-8720620c14bb",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Edit Fields').item.json.output.title }}.{{ $('Convert to File').first().binary.data.fileExtension }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1RzjTnViC_LXxvGmgfDfe6b4XaYNqb8uE",
+          "mode": "list",
+          "cachedResultName": "post_image",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1RzjTnViC_LXxvGmgfDfe6b4XaYNqb8uE"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1680,
+        96
+      ],
+      "id": "923808fd-738c-4370-bae0-817e601a37d5",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ukloaaccuetocrkxsdlv.supabase.co/functions/v1/create-post",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{ $('Edit Fields').item.json.output.title }}"
+            },
+            {
+              "name": "content",
+              "value": "={{ $('Message a model').item.json.content.parts[0].text }}"
+            },
+            {
+              "name": "excerpt",
+              "value": "={{ $('Edit Fields').item.json.output.excerpt }}"
+            },
+            {
+              "name": "author_name",
+              "value": "={{ $('Author Fig').item.json.author }}"
+            },
+            {
+              "name": "tags",
+              "value": "={{ $('Edit Fields').item.json.output.tags.map(tag => `\"${tag}\"`).join(', ') }}\n"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "author_avatar",
+              "value": "={{ $('Author Fig').item.json.author_fig }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        704,
+        352
+      ],
+      "id": "0aadb9ee-b944-4637-b437-0e04370eecf6",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "xk2hBpKzxbvddyEM",
+          "name": "Zillow Auth account"
+        },
+        "httpCustomAuth": {
+          "id": "zmE3xalLbwv491Xs",
+          "name": "Custom Auth (supabase post)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ukloaaccuetocrkxsdlv.supabase.co/rest/v1/posts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n\"title\": $(\"Edit Fields\").item.json.output.title,\n\"excerpt\": $(\"Edit Fields\").item.json.output.excerpt,\n\"content\": $(\"Message a model\").item.json.content.parts[0].text,\n\"featured_image\": $json.webContentLink,\n\"author_name\": \"Mr. Aalligator\",\n\"author_avatar\": \"https://drive.google.com/uc?id=1Qw7M92AKM8Bew8NB0mivFrGZG6FXTuEA&export=download\",\n\"date\": $now.format('yyyy-MM-dd HH:mm:ss'),\n\"read_time\": $(\"Edit Fields\").item.json.output.read_time,\n\"tags\": $(\"Edit Fields\").item.json.output.tags\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1344,
+        -352
+      ],
+      "id": "a14e613c-df3f-438b-b5bd-8b679bfe2be1",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "xk2hBpKzxbvddyEM",
+          "name": "Zillow Auth account"
+        },
+        "httpCustomAuth": {
+          "id": "zmE3xalLbwv491Xs",
+          "name": "Custom Auth (supabase post)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.webViewLink }}",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        432,
+        352
+      ],
+      "id": "3bf93405-806b-4911-8d0f-fe26457fef43",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://drive.google.com/file/d/1WqNJN00JTkP4IMyZy944RpVVPpJkzy4S/view?usp=drivesdk",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        736,
+        -352
+      ],
+      "id": "11c4b504-7712-4c6f-b1c5-5a235dfe5174",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ukloaaccuetocrkxsdlv.supabase.co/functions/v1/create-post",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "#2 Small Company AI Agents: Implement for Growth & Productivity"
+            },
+            {
+              "name": "content",
+              "value": "=\\\"<!DOCTYPE html>\\\\n<html lang=\\\\\\\"en\\\\\\\">\\\\n<head>\\\\n    <meta charset=\\\\\\\"UTF-8\\\\\\\">\\\\n    <meta name=\\\\\\\"viewport\\\\\\\" content=\\\\\\\"width=device-width, initial-scale=1.0\\\\\\\">\\\\n    <title>Implementing AI Agents in Your Small Company: A Practical Guide</title>\\\\n</head>\\\\n<body>\\\\n\\\\n    <h1>How Small Companies Can Successfully Implement AI Agents for Enhanced Productivity and Growth</h1>\\\\n\\\\n    <p>In today's fast-paced digital landscape, small companies often grapple with limited resources, making efficiency and smart automation paramount. Enter <strong>AI Agents</strong> – sophisticated artificial intelligence programs designed not just to perform tasks, but to autonomously pursue and achieve complex goals. Unlike simple AI tools that execute predefined commands, AI Agents can understand objectives, plan steps, utilize various digital tools, and even learn from their interactions to optimize performance over time. This guide will demystify the process, offering practical, actionable strategies for small businesses to leverage the transformative power of AI Agents, unlocking unprecedented levels of productivity, customer satisfaction, and a significant competitive edge.</p>\\\\n\\\\n    <h2>Understanding AI Agents and Their Transformative Potential for Small Businesses</h2>\\\\n\\\\n    <p>What exactly are AI Agents, and how do they differ from the AI chatbots or automation scripts many businesses already use? At their core, AI Agents are equipped with a degree of autonomy. They possess the ability to comprehend high-level objectives, break them down into manageable sub-tasks, execute those tasks, and even adapt their strategies based on real-time feedback. Think of them not just as tools, but as digital assistants capable of proactive problem-solving. This distinction is crucial for small companies where every minute and every employee's bandwidth is precious. <em>Imagine an agent that doesn't just respond to a customer query, but also checks inventory, updates their order, and sends a follow-up – all without direct human intervention.</em></p>\\\\n\\\\n    <p>For small businesses, the integration of AI Agents isn't just about adopting new technology; it's about fundamentally reshaping operations to achieve greater efficiency and scalability. They can augment your existing team, handling repetitive or time-consuming tasks, thereby freeing up human talent to focus on strategic initiatives, creativity, and complex problem-solving. This isn't just about cost savings; it's about <strong>empowering your workforce</strong> and allowing your small company to \\\\\\\"punch above its weight\\\\\\\" against larger competitors. By automating mundane processes, small businesses can achieve a level of operational excellence and customer service that was previously unattainable without significant investment in human capital.</p>\\\\n\\\\n    <h2>Identifying Key Business Areas Ripe for AI Agent Implementation</h2>\\\\n\\\\n    <p>The first step in a successful AI Agent implementation is to pinpoint the areas within your small company that stand to gain the most. Where are your current bottlenecks? What tasks consume disproportionate amounts of time without directly contributing to growth or innovation? Common areas ripe for AI agent integration often include <strong>customer service, marketing, sales support, and internal operations</strong>. Consider your customer interactions: could an AI Agent handle first-line support, qualify leads, or even personalize outreach based on past behavior?</p>\\\\n\\\\n    <p>Let's delve into specific use cases. In <em>customer support</em>, an AI Agent can manage FAQs, track order statuses, schedule appointments, and escalate complex issues to human agents only when necessary. For <em>marketing automation</em>, agents can analyze market trends, generate content ideas, personalize email campaigns, or even manage social media interactions. On the <em>operational side</em>, agents can streamline data entry, manage supplier communications, reconcile invoices, or automate report generation. The key is to start with a clear problem or opportunity that, once addressed by an AI Agent, will yield tangible benefits such as reduced operational costs, improved customer satisfaction, or increased sales conversions. Don't try to automate everything at once; focus on a single, high-impact process.</p>\\\\n    <ul>\\\\n        <li><strong>Customer Service:</strong> Automating FAQ responses, ticket routing, proactive customer outreach.</li>\\\\n        <li><strong>Marketing & Sales:</strong> Lead qualification, content generation suggestions, personalized outreach, campaign optimization.</li>\\\\n        <li><strong>Internal Operations:</strong> Data entry, scheduling, document management, basic HR queries.</li>\\\\n        <li><strong>Data Analysis:</strong> Summarizing reports, identifying trends, alerting on anomalies.</li>\\\\n    </ul>\\\\n\\\\n    <h2>A Practical, Step-by-Step Guide to Deploying Your First AI Agent</h2>\\\\n\\\\n    <p>Implementing an AI Agent doesn't have to be an intimidating, technically complex endeavor. Many modern AI platforms offer user-friendly interfaces, often leveraging no-code or low-code solutions, making them accessible even for small companies without a dedicated AI development team. Your journey should begin with <strong>defining a clear, measurable objective</strong> for your AI Agent. What specific problem will it solve? For instance, instead of \\\\\\\"improve customer service,\\\\\\\" aim for \\\\\\\"reduce average customer response time by 20% by handling 70% of common queries autonomously.\\\\\\\" This specificity will guide your choice of tools and evaluation metrics.</p>\\\\n\\\\n    <p>Next, you'll need to select the appropriate platform. Options range from customizing existing large language models (LLMs) through platforms like OpenAI's Custom GPTs, <h3>Q: How do I ensure data privacy and security with AI Agents?</h3>\\\\n    <p>A: Always choose reputable AI platforms and providers that prioritize data security and comply with relevant privacy regulations (e.g., GDPR, CCPA). Implement strong access controls, encrypt sensitive data, and carefully review the terms of service and data handling policies of any AI tool you use. Regular audits and oversight are also crucial.</p>\\\\n\\\\n</body>\\\\n</html>\\"
+            },
+            {
+              "name": "excerpt",
+              "value": "This guide demystifies AI Agent implementation for small companies, offering practical strategies to boost productivity, enhance customer satisfaction, and gain a competitive edge. Learn to identify key areas, deploy agents step-by-step, and navigate challenges like data privacy and ethical concerns for a successful digital transformation."
+            },
+            {
+              "name": "author_name",
+              "value": "Mr. Aalligator"
+            },
+            {
+              "name": "tags",
+              "value": "\"AI Agents\",\"Small Business AI\",\"Business Automation\",\"Productivity\",\"Digital Transformation\""
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "author_avatar",
+              "value": "mr_alligator.jpg"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        960,
+        -352
+      ],
+      "id": "61dd75a2-7484-4800-89e8-ce1fdaa1662c",
+      "name": "HTTP Request2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "xk2hBpKzxbvddyEM",
+          "name": "Zillow Auth account"
+        },
+        "httpCustomAuth": {
+          "id": "zmE3xalLbwv491Xs",
+          "name": "Custom Auth (supabase post)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Yzr0bTDkOpr0pcuuqTc1DJ_GzYRSexwayNaSe8AxCwo",
+          "mode": "list",
+          "cachedResultName": "Content ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Yzr0bTDkOpr0pcuuqTc1DJ_GzYRSexwayNaSe8AxCwo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "工作表1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Yzr0bTDkOpr0pcuuqTc1DJ_GzYRSexwayNaSe8AxCwo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Prompt": "={{ $('Get row(s) in sheet').item.json.Prompt }}",
+            "Date": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "Title": "={{ $json.post.title }}",
+            "Post ID": "={{ $json.post.id }}",
+            "Completed": "Yes",
+            "Author": "{{ $('Author Fig').item.json.author }}"
+          },
+          "matchingColumns": [
+            "Prompt"
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Author",
+              "displayName": "Author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Prompt",
+              "displayName": "Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post ID",
+              "displayName": "Post ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Completed",
+              "displayName": "Completed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1008,
+        352
+      ],
+      "id": "28413a55-a3b4-4b64-9b86-36554b6ab0ba",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "09bac15e-9f04-4087-a0e3-a4d09d0c582a",
+              "name": "author_fig",
+              "value": "=Mr._alligator.jpg",
+              "type": "string"
+            },
+            {
+              "id": "9aea5386-735d-41a4-88fe-decfbdf0f660",
+              "name": "author",
+              "value": "Mr. alligator",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        32
+      ],
+      "id": "8f7c00b1-5896-4975-af85-bee4d5e1f39b",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5d7f256b-154a-4891-8347-0c79a0d3e3da",
+              "leftValue": "={{ $('Edit Fields').item.json.author_fig }}",
+              "rightValue": ".jpg",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        96
+      ],
+      "id": "74eebe14-00dd-4e1a-a914-ef507ba379f6",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "09bac15e-9f04-4087-a0e3-a4d09d0c582a",
+              "name": "author_fig",
+              "value": "={{ $('Edit Fields').item.json.author_fig }}",
+              "type": "string"
+            },
+            {
+              "id": "92761293-5b5f-401a-8f5b-8abd48d29460",
+              "name": "author",
+              "value": "={{ $('Get row(s) in sheet').item.json.Author }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        160
+      ],
+      "id": "d5248991-567a-4933-bbdc-5b80f6ce0f8d",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "483b66dd-5d99-4368-95cc-f543638918db",
+              "name": "author_fig",
+              "value": "={{ $json.author_fig }}",
+              "type": "string"
+            },
+            {
+              "id": "050665a4-2a8a-4673-b9eb-64b02d1a854a",
+              "name": "author",
+              "value": "={{ $json.author }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1008,
+        96
+      ],
+      "id": "61bca2da-f622-40bc-9ac5-46d42d9abf2b",
+      "name": "Author Fig"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Image": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Author Fig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Author Fig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Author Fig": {
+      "main": [
+        [
+          {
+            "node": "Create Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "954b2118-1fd7-4a0b-819a-943e99ab7555",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "pKDXtcKaAJpuqz0L",
+  "tags": []
+}

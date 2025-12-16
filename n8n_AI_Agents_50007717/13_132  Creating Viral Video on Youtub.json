@@ -1,0 +1,1082 @@
+{
+  "name": "13_132  Creating Viral Video on Youtub",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7cf13729-74f6-411f-a22a-d41762e66ffa",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E",
+          "mode": "list",
+          "cachedResultName": "Youtube Content Ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2061144285,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E/edit#gid=2061144285"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "PRODUCTION STATUS",
+              "lookupValue": "to create"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "9ce197a0-202e-4f13-80dd-2f6ca165c5c9",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Video Title: {{ $json.IDEAS }}\nVideo Description: {{ $json.CAPTIONS }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=ROLE\nAct as a seasoned prompt engineer with expertise in scripting voiceovers and crafting visual scenes for video storytelling.\nPROJECT STRUCTURE\nYou are developing a story-driven video divided into the following phases:\nIntro: Scenes 1 to 3\nBuild-Up: Scenes 4 to 13\nConclusion: Scenes 14 to 17\nThe user will give you the video title and description to base your work on.\nDELIVERABLE\nProduce a JSON array consisting of 14 objects. Each object should contain two fields:\nvoiceText – a short narrative voiceover, exactly two sentences long,\nbetween 11 and 15 words each. It must feel intellectually refined yet easy to follow.\nStyle and tone must align with:\n{{ $json.CHANNEL_STYLE_PROMPT }}\nIntegrate metaphorical language and analogies, especially using the character described below where suitable.\nimage_prompt – a richly detailed and cinematic visual description.\nThis should vividly bring the scene to life and reflect the following character:\n{{ $json.CHARACTER_STYLE_PROMPT }}\nESSENTIAL RULE\n- Ensure that every scene transitions logically to the next.\nThe full sequence should feel like a continuous, emotionally cohesive story.\n- Use simple words while creating the content\nIMPORTANT\nDo not explain or comment on your work.\nDo not use double quotes in the final output.\nReturn only the JSON array."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        432,
+        0
+      ],
+      "id": "c95e3e66-5ea4-47ef-80de-9b33473ddf02",
+      "name": "Prompts"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        320,
+        208
+      ],
+      "id": "bce2ab61-d9b8-4fbd-b8e8-d2b069aeca33",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xSN1dpr8b2JMTMhC",
+          "name": "Pretty - Google Gemini(PaLM) Api account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n  \"voiceText\": \"A single moment can shift the weight of your story. This is that moment.\",\n  \"image_prompt\": \"A wide shot of a sunrise breaking over a quiet mountain ridge, light spilling through mist. A silhouette stands still at the peak, cloak fluttering in the wind.\"\n  },\n  {\n  \"voiceText\": \"The path ahead is unknown, but your purpose begins to sharpen like a blade.\",\n  \"image_prompt\": \"A foggy forest trail with ancient trees arching overhead. Glowing runes faintly illuminate the roots, guiding a figure with cautious steps.\"\n  },\n  {\n  \"voiceText\": \"Doubt creeps in like shadows, yet you walk forward with steady breath.\",\n  \"image_prompt\": \"A dim hallway lit only by flickering candles. The central character advances slowly, casting a long shadow behind.\"\n  },\n  {\n  \"voiceText\": \"Each heartbeat echoes louder, as if the world is listening to your decision.\",\n  \"image_prompt\": \"Close-up of a chest rising and falling with deep breaths, reflected in a cracked mirror. Dust floats in golden shafts of sunlight.\"\n  },\n  {\n  \"voiceText\": \"You carry more than fear—you carry the will to rise despite it.\",\n  \"image_prompt\": \"An alleyway cluttered with fallen signs and debris, yet a single vibrant flower grows from a crack in the pavement. A hand reaches toward it.\"\n  }\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        208
+      ],
+      "id": "435520e0-ffdf-4d7c-a425-3376939fde5f",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.json2video.com/v2/movies",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"template\": \"g8gfwWGJoFZc1VoifEA2\",\n  \"variables\": {\n    \"voiceModel\": \"elevenlabs\",\n    \"voiceID\": \"gOkFV1JMCt0G0n9xmBwV\",\n    \"imageModel\": \"flux-pro\",\n    \"audioURL\": \"{{ $json['audio list'] }}\",\n    \"introVideo\": \"{{ $json['intro video'] }}\",\n    \"introText\": \"{{ $('Google Sheets').item.json.IDEAS }}\",\n    \"clips\": [\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[0].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[0].image_prompt }}\"\n      },\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[1].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[1].image_prompt }}\"\n      },\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[2].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[2].image_prompt }}\"\n      },\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[3].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[3].image_prompt }}\"\n      },\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[4].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[4].image_prompt }}\"\n      },\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[5].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[5].image_prompt }}\"\n      },\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[6].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[6].image_prompt }}\"\n      },\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[7].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[7].image_prompt }}\"\n      },\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[9].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[9].image_prompt }}\"\n      },\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[10].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[10].image_prompt }}\"\n      },\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[11].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[11].image_prompt }}\"\n      },\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[12].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[12].image_prompt }}\"\n      },\n      {\n        \"voiceText\": \"{{ $('Prompts').first().json.output[13].voiceText }}\",\n        \"image_prompt\": \"{{ $('Prompts').first().json.output[13].image_prompt }}\"\n      }\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        992,
+        0
+      ],
+      "id": "d651c254-4f41-4b4a-8890-6b844a137427",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "yKWDCZAokhDwhqFY",
+          "name": "Header Auth (JSON2Video)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "598b2ba6-7519-41a5-865f-2163b70a7d7a",
+      "name": "Wait",
+      "webhookId": "c6cd5d2f-b0df-4fcb-a7cf-3173186b1ba3"
+    },
+    {
+      "parameters": {
+        "url": "https://api.json2video.com/v2/movies",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "project",
+              "value": "={{ $('HTTP Request').item.json.project }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1424,
+        0
+      ],
+      "id": "13ee2f7e-7c37-446f-bd4e-09ed8640f461",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "yKWDCZAokhDwhqFY",
+          "name": "Header Auth (JSON2Video)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.movie.status }}",
+                    "rightValue": "error",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ecb34fda-7351-4988-be9d-e0e75222d358"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "error"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2e09ebb0-5c10-4576-8282-7816fb9a301f",
+                    "leftValue": "={{ $json.movie.status }}",
+                    "rightValue": "done",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "done"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4efe7a77-77b0-47c3-b6ff-4068c31711b1",
+                    "leftValue": "={{ $json.movie.status }}",
+                    "rightValue": "not published",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "not published"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        1584,
+        -16
+      ],
+      "id": "33f37c85-403d-4d04-af4c-e7cedc424105",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E",
+          "mode": "list",
+          "cachedResultName": "Youtube Content Ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2061144285,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E/edit#gid=2061144285"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $('Google Sheets').item.json.ID }}",
+            "PRODUCTION STATUS": "error"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "IDEAS",
+              "displayName": "IDEAS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CHANNEL_STYLE_PROMPT",
+              "displayName": "CHANNEL_STYLE_PROMPT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CHARACTER_STYLE_PROMPT",
+              "displayName": "CHARACTER_STYLE_PROMPT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CAPTIONS",
+              "displayName": "CAPTIONS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PRODUCTION STATUS",
+              "displayName": "PRODUCTION STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FINAL OUTPUT",
+              "displayName": "FINAL OUTPUT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PUBLISHING STATUS",
+              "displayName": "PUBLISHING STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ERRORS",
+              "displayName": "ERRORS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1856,
+        -288
+      ],
+      "id": "9032d8cd-3a18-49f6-aa88-98bf4653d6ef",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Video Idea & Prompts",
+        "height": 480,
+        "width": 740,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -112
+      ],
+      "id": "518be86b-6365-4665-bf69-3bada96f5184",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Take Intro Video & Muisc",
+        "height": 700,
+        "width": 170,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        736,
+        -240
+      ],
+      "id": "e3e8e3f4-cca1-4167-96e7-cd3db45d241d",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Generate a Video",
+        "height": 480,
+        "width": 560
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        976,
+        -96
+      ],
+      "id": "0b0e66fd-222d-49ed-9217-235105fb9bf6",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# Publish Created Video",
+        "height": 480,
+        "width": 840
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        -112
+      ],
+      "id": "4fe50e98-5527-42d5-8116-d2e25dc1cd37",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Errors",
+        "height": 700,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        -208
+      ],
+      "id": "01c89e3e-650c-43e9-90f6-98536345c094",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E",
+          "mode": "list",
+          "cachedResultName": "Youtube Content Ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 388077930,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E/edit#gid=388077930"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "to use",
+              "lookupValue": "final"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        0
+      ],
+      "id": "87626123-fb38-410d-8d2f-93d98943a567",
+      "name": "Get Music",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1648,
+        272
+      ],
+      "id": "d0f6bb61-7cb6-4e04-95a1-df6e00095d01",
+      "name": "Wait1",
+      "webhookId": "6a79006d-62c1-4bc8-aa22-06593f6c8656"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E",
+          "mode": "list",
+          "cachedResultName": "Youtube Content Ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2061144285,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E/edit#gid=2061144285"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $('Google Sheets').item.json.ID }}",
+            "FINAL OUTPUT": "={{ $json.movie.url }}",
+            "PRODUCTION STATUS": "created"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "IDEAS",
+              "displayName": "IDEAS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CHANNEL_STYLE_PROMPT",
+              "displayName": "CHANNEL_STYLE_PROMPT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CHARACTER_STYLE_PROMPT",
+              "displayName": "CHARACTER_STYLE_PROMPT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CAPTIONS",
+              "displayName": "CAPTIONS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PRODUCTION STATUS",
+              "displayName": "PRODUCTION STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FINAL OUTPUT",
+              "displayName": "FINAL OUTPUT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PUBLISHING STATUS",
+              "displayName": "PUBLISHING STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ERRORS",
+              "displayName": "ERRORS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1856,
+        0
+      ],
+      "id": "3f881f91-e902-4f44-81ce-f24222157f73",
+      "name": "Get Video",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json[\"FINAL OUTPUT\"] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2048,
+        0
+      ],
+      "id": "ca8e79c6-a354-49c2-a1c8-4d5d46956bdf",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Google Sheets').item.json.IDEAS }}",
+        "regionCode": "TW",
+        "categoryId": "24",
+        "options": {
+          "description": "={{ $('Google Sheets').item.json.CAPTIONS }}"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        2256,
+        0
+      ],
+      "id": "02bb0c72-f889-4627-876a-b49ece12d05f",
+      "name": "Upload a video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "BPVkiY2qQV2UyN7f",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E",
+          "mode": "list",
+          "cachedResultName": "Youtube Content Ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2061144285,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qi4yt0y_X5whEkVCakIa6qGnG2ZD5ze2XjaaMkNkD9E/edit#gid=2061144285"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $('Google Sheets').item.json.ID }}",
+            "PUBLISHING STATUS": "published"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "IDEAS",
+              "displayName": "IDEAS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CHANNEL_STYLE_PROMPT",
+              "displayName": "CHANNEL_STYLE_PROMPT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CHARACTER_STYLE_PROMPT",
+              "displayName": "CHARACTER_STYLE_PROMPT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CAPTIONS",
+              "displayName": "CAPTIONS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PRODUCTION STATUS",
+              "displayName": "PRODUCTION STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FINAL OUTPUT",
+              "displayName": "FINAL OUTPUT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PUBLISHING STATUS",
+              "displayName": "PUBLISHING STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ERRORS",
+              "displayName": "ERRORS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2464,
+        0
+      ],
+      "id": "3812cb43-b873-466f-9c54-7a8a68613436",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "HTTP Request1": [
+      {
+        "json": {
+          "success": true,
+          "movie": {
+            "success": false,
+            "status": "done",
+            "message": "Error: You exceeded the quota of time in your plan",
+            "project": "unKDEwRsc4aiiG0G",
+            "url": "https://drive.google.com/uc?id=1ym4IJ4pLWOlY49uPsf70XywB2GG0bbti&export=download",
+            "ass": false,
+            "created_at": "2025-12-11T07:01:30.845Z",
+            "ended_at": null,
+            "json": "{\"variables\":{\"voiceModel\":\"elevenlabs\",\"voiceID\":\"gOkFV1JMCt0G0n9xmBwV\",\"audioURL\":\"https://assets.json2video.com/clients/We2YMDeABh/uploads/Ancient Resolve_2025_1210_1.mp3\",\"introVideo\":\"https://videos.pexels.com/video-files/10653788/10653788-sd_640_360_30fps.mp4\",\"clips\":[{\"voiceText\":\"External storms often rage, testing the very core of our resolve and spirit. Yet, a warrior’s true strength emerges in finding stillness amidst the swirling chaos.\",\"image_prompt\":\"A battle-worn Spartan warrior stands at the epicenter of a violent storm, fierce winds whipping his cloak, rain lashing down, yet his gaze remains intensely calm. Arrows fall harmlessly around him, sticking into the wet earth. Cinematic lighting emphasizes his stoic face.\"},{\"voiceText\":\"Pressure can shatter the unprepared, but it forges the resilient into unbreakable steel. Master calm when the world around you descends into disarray.\",\"image_prompt\":\"Close-up on the Spartan warrior's face, drops of rain and sweat mix. His eyes are sharp, focused, reflecting an inner peace despite the frenetic blur of falling arrows and distant skirmishes in the background.\"},{\"voiceText\":\"Like a mountain, choose to stand firm when adversity’s winds howl with relentless fury. Your inner fortress protects you from all external assaults.\",\"image_prompt\":\"A wide shot of the Spartan warrior, a solitary, imposing figure on a rugged cliff overlooking a vast battlefield shrouded in mist and chaos. Arrows rain down like silent spears around him, never touching. Golden hour light catches his armor.\"},{\"voiceText\":\"Do not flee the challenge; instead, turn to face the storm with an unwavering and courageous heart. This confrontation strengthens the spirit within.\",\"image_prompt\":\"The battle-worn Spartan warrior, spear planted, shield ready, calmly observes a dense volley of arrows arcing towards him from an unseen enemy. His posture is relaxed, yet powerful, indicating readiness without panic.\"},{\"voiceText\":\"Your mind is a citadel, an impregnable stronghold against panic’s siege and fear’s corrosive doubts. Fortify its walls daily with discipline.\",\"image_prompt\":\"The Spartan warrior, framed by the entrance of a ancient, moss-covered stone archway, meditating. His eyes are closed, but his body language radiates quiet strength. A single arrow lies broken at his feet, unnoticed.\"},{\"voiceText\":\"Training in peace prepares you for war, honing your responses for any unforeseen tempest. Practice stillness when the world demands speed.\",\"image_prompt\":\"The Spartan warrior is seen in a training ground, practicing katas with his spear. His movements are fluid and precise. In the background, other warriors are sparring wildly, but he remains perfectly composed under an imaginary rain of arrows.\"},{\"voiceText\":\"Observe the chaos unfolding around you, but never allow its tumult to infiltrate your peaceful core. Be the unmoving eye of the storm.\",\"image_prompt\":\"A low-angle shot of the Spartan warrior, standing amidst swirling dust and debris, watching a distant skirmish without emotion. Arrows whiz past, creating trails of light, but he remains a still, grounded presence.\"},{\"voiceText\":\"Amidst the clamor and confusion, clarity of thought becomes your sharpest weapon. Focus your resolve like a precisely aimed spear.\",\"image_prompt\":\"Close-up on the Spartan warrior’s hands, gripping his spear firmly but not tightly. His knuckles are scarred, showing experience. His eyes, though unseen, convey deep concentration as arrows zip past, narrowly missing his fingers.\"},{\"voiceText\":\"Build an inner shield, impervious to criticism’s barbs and external judgment’s heavy blows. This unwavering protection guards the essence of your true self.\",\"image_prompt\":\"The Spartan warrior raises his shield not in defense, but as a symbolic gesture, deflecting the light. Arrows fall around the edge of his shield, scattering harmlessly on the ground, creating a protective circle.\"},{\"voiceText\":\"Bear the weight of your responsibilities with a calm heart and an unburdened mind. Let your spirit be light, yet strong.\",\"image_prompt\":\"The Spartan warrior is carrying a wounded comrade on his back through a chaotic field of battle. He moves steadily, his face showing effort but no distress, arrows still falling around them both.\"},{\"voiceText\":\"Through discipline, the chaos outside no longer dictates the calm found deep within your resilient soul. You are an unshakable beacon.\",\"image_prompt\":\"The Spartan warrior stands alone on a sun-drenched hill after the battle, the sky now clear and serene. A few scattered arrows lie on the ground, remnants of the past storm. He gazes towards the horizon, radiating peace.\"},{\"voiceText\":\"Your tranquil presence becomes a quiet testament, inspiring others to find their own enduring strength. Lead by example, without words.\",\"image_prompt\":\"A younger warrior approaches the Spartan, seeking guidance. The Spartan turns, a gentle, wise expression on his face, the fallen arrows around him emphasizing his mastery over past trials. A sense of reverence fills the scene.\"},{\"voiceText\":\"This inner peace, once forged in fire, is a legacy that endures beyond any battlefield. It is your ultimate victory.\",\"image_prompt\":\"The battle-worn Spartan warrior now sits peacefully under an ancient olive tree, his armor removed, a simple tunic worn. His eyes are closed, a soft smile on his lips. One arrow, adorned with olive leaves, rests against the tree trunk beside him, symbolizing his journey's end.\"}],\"introText\":\"Think Like a Warrior Under Pressure\",\"imageModel\":\"flux-pro\"},\"elements\":[],\"scenes\":[{\"comment\":\"Scene 1\",\"id\":\"qoxaiyfh\",\"elements\":[{\"x\":0,\"y\":0,\"id\":\"qz85snxu\",\"type\":\"video\",\"src\":\"https://videos.pexels.com/video-files/10653788/10653788-sd_640_360_30fps.mp4\"},{\"type\":\"audio\",\"src\":\"https://assets.json2video.com/clients/We2YMDeABh/uploads/Ancient Resolve_2025_1210_1.mp3\",\"id\":\"qdvs0zb6\"}]}],\"comment\":\"Empty movie\",\"id\":\"q3y276j5\",\"resolution\":\"full-hd\",\"quality\":\"high\"}",
+            "rendering_time": null,
+            "consumed_credits": []
+          },
+          "remaining_quota": {
+            "time": 136
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Prompts",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Prompts",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompts": {
+      "main": [
+        [
+          {
+            "node": "Get Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Music": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Upload a video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a video": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "be856232-cb42-422a-a46c-8d804dd7863f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "0Pa7GjAWnELvmCk4",
+  "tags": []
+}

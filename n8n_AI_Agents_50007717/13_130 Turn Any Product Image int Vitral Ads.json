@@ -1,0 +1,443 @@
+{
+  "name": "13_130 Turn Any Product Image int Vitral Ads",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Image",
+        "formDescription": "Please provide a photo of the product without packaging so that we can apply the selected motifs.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "data",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Tagline",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        304,
+        544
+      ],
+      "id": "593846ff-4c4a-4c28-8fce-4efdab334665",
+      "name": "On form submission",
+      "webhookId": "abf2e158-97c3-412f-ad9f-860b7a764cff"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.webViewLink }}",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1504,
+        704
+      ],
+      "id": "0d2efef3-6ba9-4071-a6dd-34e85f0f841b",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{ $('On form submission').item.json.data.filename.split(\".\")[0] }}_{{ $('On form submission').item.json.Tagline }}_{{ $('Get row(s) in sheet').item.json.Theme }}.{{ $('Convert to File').first().binary.data.fileExtension }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1mkMv_to7dw5kadRfuNTvuxVqD9s9Dpsk",
+          "mode": "list",
+          "cachedResultName": "product_imge",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1mkMv_to7dw5kadRfuNTvuxVqD9s9Dpsk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2304,
+        416
+      ],
+      "id": "97d5011f-8205-4cb2-9c2b-908320a10819",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "06YzuG7KqECYsK1l",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data[0].b64_json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2064,
+        416
+      ],
+      "id": "4d75f95b-0c1c-44df-8382-f35e2855c0bd",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/edits",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $json.Prompt }} Make sure the product is centered.\nPut In Bold 3d text below the product with the words \"{{ $('On form submission').item.json.Tagline }}\""
+            },
+            {
+              "name": "model",
+              "value": "gpt-image-1-mini"
+            },
+            {
+              "name": "size",
+              "value": "1024x1024"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "quality",
+              "value": "low"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1824,
+        416
+      ],
+      "id": "33366603-857b-4def-8324-bd9b7bcef2f6",
+      "name": "Create Image",
+      "credentials": {
+        "openAiApi": {
+          "id": "9oyfWgXmxPEAwI4A",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Upload Image').item.json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1136,
+        544
+      ],
+      "id": "82059a7e-fdd6-4b58-a0b6-0471c9ba85b9",
+      "name": "Get Image"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1RdaZ69vQ4x1CGNS8xx_4nCX6xhSxPeeIJi5xGoy5Yjs",
+          "mode": "list",
+          "cachedResultName": "Image Ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RdaZ69vQ4x1CGNS8xx_4nCX6xhSxPeeIJi5xGoy5Yjs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 456967149,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RdaZ69vQ4x1CGNS8xx_4nCX6xhSxPeeIJi5xGoy5Yjs/edit#gid=456967149"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "to create"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        544
+      ],
+      "id": "d3958684-f310-4b6f-a3bf-307fe559f47c",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TPLucAiYBfTc3DOW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cloudinary.com/v1_1/dhoipgey1 /image/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "upload_preset",
+              "value": "n8n_automation"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        608,
+        544
+      ],
+      "id": "18ab9544-5b29-4a4f-93d9-5a007531c4e5",
+      "name": "Upload Image",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "8lqqcZkni2bDCrUd",
+          "name": "Query Auth (Cloudinary)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1392,
+        400
+      ],
+      "id": "a49ae65b-98d6-41b1-993b-0d0c806141d4",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "8286870021",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1728,
+        704
+      ],
+      "id": "a085e17f-4212-4e62-a50c-9351ee3eb4b0",
+      "name": "Send a document",
+      "webhookId": "53adb75e-de7c-47e1-aa16-c4b280a98eb0",
+      "credentials": {
+        "telegramApi": {
+          "id": "kEpIsY6Gx1UEJXo9",
+          "name": "Telegram account(Nutritionist_Agent)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Get Ideas",
+        "height": 560,
+        "width": 1040,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        224,
+        336
+      ],
+      "typeVersion": 1,
+      "id": "67a56d17-fbda-4512-b87f-cc0845bcd08f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Creats Ads",
+        "height": 560,
+        "width": 1184
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1296,
+        336
+      ],
+      "typeVersion": 1,
+      "id": "3ea16a36-3e2f-4062-8b89-f7d3f3951a9f",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Upload Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Send a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Image": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Get Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Image": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Create Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a document": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "26e70ba7-ea09-4ff7-b7b5-0ee05866c4b2",
+  "meta": {
+    "instanceId": "659c466cebcdf36633114539d855f1b47be46bc73c164bad3ce279b792fb8dbd"
+  },
+  "id": "y9tWwQfRsv7K8WiH",
+  "tags": []
+}
